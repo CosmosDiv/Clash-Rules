@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "p3-a2/v1",
+  "generatedAt": "2026-12-05T00:00:00.000Z",
+  "sourceCount": 4,
+  "nodeCount": 6,
+  "sourceStates": [
+    { "sourceId": "mock-airport-a", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 2 },
+    { "sourceId": "mock-airport-b", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 2 },
+    { "sourceId": "mock-front", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 1 },
+    { "sourceId": "mock-home", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 1 }
+  ],
+  "nodes": [
+    { "nodeId": "nd_11111111111111111111111111111111", "sourceId": "mock-airport-a", "displayName": "Mock US Bulk 0.5x", "region": "US", "multiplier": "0.5x", "attributes": ["Bulk"], "quality": "Normal", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_22222222222222222222222222222222", "sourceId": "mock-airport-a", "displayName": "Mock JP Unrated", "region": "JP", "multiplier": "1x", "attributes": [], "quality": "UNTESTED", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_33333333333333333333333333333333", "sourceId": "mock-airport-b", "displayName": "Mock JP Normal", "region": "JP", "multiplier": "2x", "attributes": [], "quality": "Normal", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_44444444444444444444444444444444", "sourceId": "mock-front", "displayName": "Mock Front CN2", "region": "US", "multiplier": "1x", "attributes": ["CN2"], "quality": "Normal", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_55555555555555555555555555555555", "sourceId": "mock-home", "displayName": "Mock Chain Landing", "region": "Unknown", "multiplier": "1x", "attributes": [], "quality": "UNTESTED", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_66666666666666666666666666666666", "sourceId": "mock-airport-b", "displayName": "Mock Risk Blocked", "region": "US", "multiplier": "1x", "attributes": [], "quality": "Risk", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null }
+  ]
+}

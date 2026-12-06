@@ -1,0 +1,15 @@
+{
+  "name": "P5 Native Daily Trigger",
+  "type": "text",
+  "source": "local",
+  "content": " ",
+  "process": [
+    {
+      "type": "Script Operator",
+      "args": {
+        "mode": "link",
+        "content": "https://raw.githubusercontent.com/CosmosDiv/Clash-Rules/main/Sub-Store/V6/P5-Native.js#mode=daily"
+      }
+    }
+  ]
+}

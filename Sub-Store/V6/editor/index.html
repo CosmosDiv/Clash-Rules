@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="release-version" content="1.0.0-rc1">
+  <title>Sub-Store 节点编排</title>
+  <style>__CSS__</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>节点编排</strong><small>Sub-Store · 私有规则工作台</small></div></div>
+    <div class="header-state"><span id="modeBadge" class="badge neutral">离线</span><span id="snapshotLabel">尚未载入节点库</span><span id="revisionLabel">配置未载入</span></div>
+    <div class="toolbar">
+      <button id="connectButton" class="button quiet">连接私有服务器</button>
+      <button id="undoButton" class="button quiet" disabled>撤销</button>
+      <button id="exportButton" class="button quiet" disabled>导出规则</button>
+      <button id="saveButton" class="button primary" disabled>保存并生成</button>
+      <button id="generateButton" class="button quiet hidden">仅重生成配置</button>
+      <button id="refreshButton" class="button quiet hidden">刷新机场节点库</button>
+      <button id="ipqButton" class="button quiet hidden">刷新 IPQuality</button>
+    </div>
+  </header>
+  <main>
+    <div id="banner" class="banner info">先载入节点清单与分组规则。离线演示使用虚构数据，不含真实连接配置。</div>
+    <section class="metrics" aria-label="节点统计">
+      <div><span>节点</span><strong id="metricNodes">—</strong></div><div><span>来源</span><strong id="metricSources">—</strong></div>
+      <div><span>待关注</span><strong id="metricAlerts">—</strong></div><div><span>未保存</span><strong id="metricDirty">否</strong></div>
+    </section>
+    <section class="workspace">
+      <aside class="panel library">
+        <div class="panel-title"><div><h2>节点库</h2><p>按来源筛选、勾选或拖入用途</p></div><button id="demoButton" class="text-button">打开演示</button></div>
+        <div class="imports">
+          <label class="button small">导入 A2<input id="a2File" type="file" accept=".json,application/json"></label>
+          <label class="button small">导入规则<input id="configFile" type="file" accept=".js,.json,text/javascript,application/json"></label>
+          <label class="button small">导入上次清单<input id="previousFile" type="file" accept=".json,application/json"></label>
+        </div>
+        <div class="filter-grid">
+          <input id="searchInput" type="search" placeholder="搜索节点或来源">
+          <select id="sourceFilter"><option value="">全部来源</option></select>
+          <select id="regionFilter"><option value="">全部地区</option></select>
+          <select id="qualityFilter"><option value="">全部质量</option></select>
+          <select id="attributeFilter"><option value="">全部属性</option></select>
+        </div>
+        <div class="selection-row"><span id="selectionCount">已选 0 个</span><button id="selectVisibleButton" class="text-button">全选当前结果</button><button id="clearSelectionButton" class="text-button">清空</button></div>
+        <div id="sourceList" class="source-list"><div class="empty-state">载入 A2 后显示节点</div></div>
+      </aside>
+      <section class="panel assignments">
+        <div class="panel-title"><div><h2>用途编排</h2><p>普通节点默认自动分流；特殊用途通过显式规则保存</p></div><span class="hint">拖拽增加用途</span></div>
+        <div class="auto-zone" data-drop="default"><div><strong>默认自动分流</strong><small>恢复自动规则；不影响人工质量和检测豁免</small></div><button id="restoreSelectionButton" class="button small">恢复所选</button></div>
+        <div class="assign-controls">
+          <select id="groupSelect"></select>
+          <select id="operationSelect"><option value="add">增加用途</option><option value="remove">移除用途</option><option value="only">仅保留所选用途</option></select>
+          <select id="scopeSelect"><option value="exact">仅当前选中节点</option><option value="source">当前来源及未来节点</option><option value="condition">来源及筛选条件（含未来）</option></select>
+          <button id="assignButton" class="button primary small" disabled>应用</button>
+        </div>
+        <div id="onlyGroups" class="check-list hidden" aria-label="仅保留用途"></div>
+        <div id="dynamicNote" class="dynamic-note">精确操作会逐个保存稳定 Node ID。动态操作只会使用下方明确选定的来源与条件。</div>
+        <div class="dynamic-fields">
+          <label>规则来源<select id="ruleSource"><option value="">选择来源</option></select></label>
+          <label>地区<select id="ruleRegion"><option value="">不限</option></select></label>
+          <label>质量<select id="ruleQuality"><option value="">不限</option><option>Trust</option><option>Normal</option><option>Unrated</option><option>UNTESTED</option><option>Risk</option><option>Dead</option></select></label>
+          <label>属性<select id="ruleAttribute"><option value="">不限</option></select></label>
+          <label>倍率<select id="ruleMultiplier"><option value="">不限</option><option value="lte:0.5">≤ 0.5x</option><option value="lte:1">≤ 1x</option><option value="eq:1">= 1x</option><option value="gt:1">&gt; 1x</option></select></label>
+          <label>名称字段<select id="keywordSource"><option value="displayName">安全显示名称</option><option value="originalName">私有原始名称</option></select><input id="ruleKeyword" placeholder="可留空"></label>
+        </div>
+        <div id="groupCards" class="group-cards"></div>
+        <div class="subsection"><div class="subsection-title"><h3>特殊角色与节点属性</h3><span>不改变检测结果</span></div>
+          <div class="property-grid">
+            <label>用途质量<select id="qualityOverride"><option value="">保留检测值</option><option>Trust</option><option>Normal</option><option>Unrated</option></select></label>
+            <label>人工地区<input id="regionOverride" placeholder="例如 US"></label>
+            <label>检测策略<select id="probePolicy"><option value="">保留默认</option><option value="default">允许默认检测</option><option value="ipquality">允许 IPQuality</option><option value="never">免测</option></select></label>
+            <label>增加属性<input id="attributesAdd" placeholder="以逗号分隔"></label>
+            <label>移除属性<input id="attributesRemove" placeholder="以逗号分隔"></label>
+          </div>
+          <div class="check-list role-controls"><label>角色范围<select id="frontRoleScope"><option value="exact">所选节点</option><option value="source">所选来源及未来节点</option></select></label><label><input id="frontRoleMine" type="checkbox"> Mine 前置池</label><label><input id="frontRoleCos" type="checkbox"> COS 前置池</label><button id="saveFrontRolesButton" class="button small" disabled>保存前置池角色</button></div>
+          <div class="property-actions"><button id="savePropertiesButton" class="button small" disabled>保存所选属性</button><button id="clearPropertiesButton" class="text-button" disabled>清除所选人工属性</button><button id="frontToggleButton" class="button small" disabled>切换 Front 资格</button></div>
+        </div>
+        <div class="subsection"><div class="subsection-title"><h3>运行名称</h3><span>不改变 Node ID 或用途</span></div>
+          <div class="property-grid"><label>展示模式<select id="namingMode"><option value="minimal">极简</option><option value="balanced">均衡</option><option value="detailed">详细（默认）</option><option value="custom">自定义</option></select></label></div>
+          <div id="namingFields" class="check-list"></div><div id="namingPreview" class="state-box">导入节点清单后显示预览。</div>
+        </div>
+        <div class="subsection"><div class="subsection-title"><h3>规则预览</h3><span id="ruleCount">—</span></div><div id="rulePreview" class="rule-preview"></div></div>
+      </section>
+      <aside class="panel review">
+        <div class="panel-title"><div><h2>变更与检查</h2><p>特殊节点消失时保留规则并等待处理</p></div></div>
+        <div id="sourceWarnings" class="notice-list"></div>
+        <div id="orphanList" class="notice-list"><div class="empty-state">导入上次 A2 后可比较节点变化</div></div>
+        <div class="subsection"><div class="subsection-title"><h3>分组成员</h3><span id="multiCount">—</span></div><div id="groupSummary" class="summary-list"></div></div>
+        <div class="subsection"><div class="subsection-title"><h3>配置与生成状态</h3></div><div id="generationState" class="state-box">离线编辑状态尚未连接服务器。</div><button id="restoreConfigButton" class="button small hidden">恢复最近有效规则并生成</button></div>
+        <details class="advanced"><summary>高级：导出完整规则文本</summary><textarea id="configText" spellcheck="false" readonly></textarea><button id="copySelectButton" class="button small">选中全部文本</button></details>
+      </aside>
+    </section>
+  </main>
+  <dialog id="rebindDialog"><form method="dialog" id="rebindForm"><h2>重新绑定特殊节点</h2><p id="rebindSummary"></p><label>新节点<select id="rebindTarget"></select></label><div id="rebindOptions" class="check-list"></div><div class="dialog-actions"><button value="cancel" class="button quiet">取消</button><button id="confirmRebind" value="confirm" class="button primary">迁移所选设置</button></div></form></dialog>
+  <dialog id="chainDialog"><div class="chain-dialog"><h2>Chain 路径管理</h2><p>显式选择落地、前置顺序和允许的业务。保存只修改本地规则；在线模式仍需点“保存并生成”。</p>
+    <div class="chain-path-picker"><label>现有路径<select id="chainPathSelect"></select></label><button id="chainNewButton" type="button" class="button small">新建路径</button></div>
+    <label>路径 ID<input id="chainPathId" autocomplete="off"></label>
+    <label>Chain 落地<select id="chainLandingSelect"></select></label>
+    <div class="check-list"><label><input id="chainLandingOnly" type="checkbox" checked> 落地只作为 Chain 使用，不进入普通直连组</label><label><input id="chainLandingAuthorized" type="checkbox"> 明确授权该节点作为链式落地</label></div>
+    <div class="chain-front-picker"><label>可用 Front<select id="chainFrontChoice"></select></label><button id="chainFrontAdd" type="button" class="button small">加入前置顺序</button></div>
+    <div class="chain-order-title">前置顺序（上方优先）</div><ol id="chainFrontOrder" class="chain-front-order"></ol>
+    <fieldset class="chain-business"><legend>允许作为以下业务出口</legend><div id="chainBusinessGroups" class="check-list"></div></fieldset>
+    <div class="check-list"><label><input id="chainPathAuthorized" type="checkbox"> 明确授权此链路供所选业务使用</label><label><input id="chainPathEnabled" type="checkbox"> 启用此链路</label></div>
+    <div id="chainValidation" class="state-box">未选择路径</div>
+    <div class="dialog-actions"><button id="chainDeleteButton" type="button" class="button quiet">删除路径</button><button id="chainCloseButton" type="button" class="button quiet">关闭</button><button id="chainSaveButton" type="button" class="button primary">保存路径</button></div>
+  </div></dialog>
+  <script>__ENGINE__
+  __LOGIC__
+  __APP__</script>
+</body>
+</html>

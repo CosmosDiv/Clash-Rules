@@ -1,0 +1,1158 @@
+# Sub-Store generated node library template · V6.0.0-rc1
+proxies: []
+proxy-groups:
+- name: Proxy
+  type: select
+  proxies:
+  - Fallback
+  - HK
+  - TW
+  - SG
+  - JP
+  - KR
+  - US
+  - CA
+  - AU
+  - UK
+  - EU
+  - All Nodes
+  - DIRECT
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png
+- type: fallback
+  interval: 300
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: Fallback
+  proxies:
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  - JP Auto
+  - KR Auto
+  - US Auto
+  - CA Auto
+  - AU Auto
+  - UK Auto
+  - EU Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Available.png
+- name: Direct Switch
+  type: select
+  proxies:
+  - DIRECT
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png
+- name: Final
+  type: select
+  proxies:
+  - Proxy
+  - Direct Switch
+- type: select
+  empty-fallback: REJECT
+  name: All Nodes
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png
+- name: Speedtest
+  type: select
+  proxies:
+  - Direct Switch
+  - Proxy
+  - HK
+  - TW
+  - SG
+  - JP
+  - KR
+  - US
+  - CA
+  - AU
+  - UK
+  - EU
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Speedtest.png
+- name: Front Proxy
+  type: select
+  proxies:
+  - COS US Auto
+  - Mine
+  - COS Auto
+  - US Front Auto
+  - Proxy
+  - Front Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png
+- type: select
+  empty-fallback: REJECT
+  name: Mine
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png
+- type: url-test
+  interval: 300
+  tolerance: 100
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: COS US Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: url-test
+  interval: 300
+  tolerance: 100
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: COS Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: url-test
+  interval: 300
+  tolerance: 100
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: US Front Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: Front Manual
+  hidden: true
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png
+- type: select
+  empty-fallback: REJECT
+  name: Chain
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png
+- name: AI
+  type: select
+  proxies:
+  - Chain
+  - Egress Auto
+  - US Sensitive
+  - JP Sensitive
+  - TW Sensitive
+  - SG Sensitive
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png
+- type: url-test
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: Egress Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- name: SIM Service
+  type: select
+  proxies:
+  - Chain
+  - US Sensitive
+  - US
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
+- name: US Sensitive
+  type: select
+  proxies:
+  - US Trust
+  - US Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
+- type: url-test
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: US Trust
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- name: JP Sensitive
+  type: select
+  proxies:
+  - JP Trust
+  - JP Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/JP.png
+- type: url-test
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: JP Trust
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- name: TW Sensitive
+  type: select
+  proxies:
+  - TW Trust
+  - TW Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TW.png
+- type: url-test
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: TW Trust
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- name: SG Sensitive
+  type: select
+  proxies:
+  - SG Trust
+  - SG Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/SG.png
+- type: url-test
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  name: SG Trust
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- name: Dev
+  type: select
+  proxies:
+  - US
+  - JP
+  - TW
+  - SG
+  - HK
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/GitHub.png
+- name: Social
+  type: select
+  proxies:
+  - US
+  - SG
+  - TW
+  - HK
+  - JP
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Instagram.png
+- name: Streaming
+  type: select
+  proxies:
+  - SG
+  - TW
+  - HK
+  - JP
+  - US
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Streaming.png
+- name: YouTube
+  type: select
+  proxies:
+  - YouTube Auto
+  - YouTube Bulk
+  - YouTube Manual
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/YouTube.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: YouTube Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: YouTube Bulk
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: YouTube Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/YouTube.png
+- name: Crypto
+  type: select
+  proxies:
+  - SG Trust
+  - SG Auto
+  - TW
+  - JP
+  - HK
+  - US
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cryptocurrency.png
+- name: Games
+  type: select
+  proxies:
+  - HK
+  - TW
+  - JP
+  - SG
+  - US
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Game.png
+- name: Microsoft
+  type: select
+  proxies:
+  - US
+  - JP
+  - TW
+  - SG
+  - HK
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Microsoft.png
+- name: Google
+  type: select
+  proxies:
+  - US
+  - JP
+  - TW
+  - SG
+  - HK
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Google_Search.png
+- name: PayPal
+  type: select
+  proxies:
+  - US Trust
+  - US Auto
+  - CA
+  - SG
+  - JP
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/PayPal.png
+- name: Apple
+  type: select
+  proxies:
+  - US
+  - JP
+  - TW
+  - SG
+  - HK
+  - Direct Switch
+  - Proxy
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png
+- name: HK
+  type: select
+  proxies:
+  - HK Auto
+  - HK Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: HK Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: HK Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
+- name: TW
+  type: select
+  proxies:
+  - TW Auto
+  - TW Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TW.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: TW Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: TW Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TW.png
+- name: SG
+  type: select
+  proxies:
+  - SG Auto
+  - SG Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/SG.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: SG Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: SG Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/SG.png
+- name: JP
+  type: select
+  proxies:
+  - JP Auto
+  - JP Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/JP.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: JP Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: JP Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/JP.png
+- name: KR
+  type: select
+  proxies:
+  - KR Auto
+  - KR Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/KR.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: KR Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: KR Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/KR.png
+- name: US
+  type: select
+  proxies:
+  - US Auto
+  - US Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: US Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: US Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
+- name: CA
+  type: select
+  proxies:
+  - CA Auto
+  - CA Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Canada.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: CA Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: CA Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Canada.png
+- name: AU
+  type: select
+  proxies:
+  - AU Auto
+  - AU Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Australia.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: AU Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: AU Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Australia.png
+- name: UK
+  type: select
+  proxies:
+  - UK Auto
+  - UK Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_Kingdom.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: UK Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: UK Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_Kingdom.png
+- name: EU
+  type: select
+  proxies:
+  - EU Auto
+  - EU Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/EU.png
+- type: smart
+  interval: 300
+  tolerance: 50
+  lazy: true
+  hidden: true
+  url: https://www.gstatic.com/generate_204
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  strategy: sticky-sessions
+  uselightgbm: false
+  collectdata: false
+  name: EU Auto
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
+- type: select
+  empty-fallback: REJECT
+  name: EU Manual
+  icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/EU.png
+rule-providers:
+  QuixPrivate:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixPrivate.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/private.mrs
+  QuixAPNS:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAPNS.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/apns.mrs
+  QuixAdrules:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAdrules.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/adrules.mrs
+  QuixAI:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAI.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/ai.mrs
+  QuixDMCA:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixDMCA.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/dmca.mrs
+  QuixTalkatone:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixTalkatone.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/talkatone.mrs
+  QuixAppleCN:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAppleCN.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/apple-cn.mrs
+  QuixMicrosoftCN:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixMicrosoftCN.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/microsoft-cn.mrs
+  QuixGamesCN:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGamesCN.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/games-cn.mrs
+  QuixSocialmediaCN:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixSocialmediaCN.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/socialmedia-cn.mrs
+  QuixPaypal:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixPaypal.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/paypal.mrs
+  QuixCrypto:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixCrypto.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/crypto.mrs
+  QuixYoutube:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixYoutube.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/youtube.mrs
+  QuixNetflix:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixNetflix.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/netflix.mrs
+  QuixDisney:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixDisney.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/disney.mrs
+  QuixHbo:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixHbo.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/hbo.mrs
+  QuixSpotify:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixSpotify.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/spotify.mrs
+  QuixTwitch:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixTwitch.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/twitch.mrs
+  QuixPrimevideo:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixPrimevideo.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/primevideo.mrs
+  QuixHulu:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixHulu.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/hulu.mrs
+  QuixAbema:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAbema.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/abema.mrs
+  QuixBahamut:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixBahamut.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/bahamut.mrs
+  QuixDazn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixDazn.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/dazn.mrs
+  QuixDmm:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixDmm.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/dmm.mrs
+  QuixMytvsuper:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixMytvsuper.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/mytvsuper.mrs
+  QuixNiconico:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixNiconico.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/niconico.mrs
+  QuixAppleTV:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAppleTV.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/apple-tv.mrs
+  QuixSocialmedia:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixSocialmedia.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/socialmedia.mrs
+  QuixForum:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixForum.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/forum.mrs
+  QuixTiktok:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixTiktok.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/tiktok.mrs
+  QuixGits:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGits.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/gits.mrs
+  QuixGames:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGames.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/games.mrs
+  QuixSpeedtest:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixSpeedtest.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/speedtest.mrs
+  QuixGoogleFCM:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGoogleFCM.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/googlefcm.mrs
+  QuixGoogle:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGoogle.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/google.mrs
+  QuixOnedrive:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixOnedrive.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/onedrive.mrs
+  QuixMicrosoft:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixMicrosoft.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/microsoft.mrs
+  QuixAppleProxy:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAppleProxy.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/apple-proxy.mrs
+  QuixApple:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixApple.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/apple.mrs
+  QuixEcommerce:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixEcommerce.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/ecommerce.mrs
+  QuixCN:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixCN.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/cn.mrs
+  QuixGFW:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGFW.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/gfw.mrs
+  QuixProxy:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixProxy.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/domain/proxy.mrs
+  QuixPrivateIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixPrivateIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/private.mrs
+  QuixAPNSIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAPNSIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/apns.mrs
+  QuixAdrulesIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAdrulesIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/adrules.mrs
+  QuixDMCAIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixDMCAIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/dmca.mrs
+  QuixTalkatoneIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixTalkatoneIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/talkatone.mrs
+  QuixSocialmediaCNIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixSocialmediaCNIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/socialmedia-cn.mrs
+  QuixYoutubeIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixYoutubeIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/youtube.mrs
+  QuixNetflixIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixNetflixIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/netflix.mrs
+  QuixSpotifyIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixSpotifyIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/spotify.mrs
+  QuixTwitchIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixTwitchIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/twitch.mrs
+  QuixDmmIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixDmmIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/dmm.mrs
+  QuixSocialmediaIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixSocialmediaIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/socialmedia.mrs
+  QuixGamesIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGamesIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/games.mrs
+  QuixGoogleFCMIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGoogleFCMIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/googlefcm.mrs
+  QuixGoogleIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGoogleIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/google.mrs
+  QuixAppleIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixAppleIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/apple.mrs
+  QuixEcommerceIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixEcommerceIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/ecommerce.mrs
+  QuixCNIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixCNIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/cn.mrs
+  QuixGFWIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixGFWIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/gfw.mrs
+  QuixProxyIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/QuixProxyIP.mrs
+    url: https://testingcf.jsdelivr.net/gh/QuixoticHeart/rule-set@ruleset/meta/ipcidr/proxy.mrs
+  RedPocket:
+    type: inline
+    behavior: domain
+    payload:
+    - +.redpocket.com
+    - +.redpocketmobile.com
+    - api.redpocket.com
+    - my.redpocketmobile.com
+    - wireless.redpocket.com
+    - help.redpocket.com
+    - privacy.redpocket.com
+    - rsp-4002.idemia.io
+    - cust-005-v4-prod-atl2.gdsb.net
+    - rpt.vzw.otgeuicc.com
+    - mmsc.mobile.att.net
+    - proxy.mobile.att.net
+    - +.rpmobileweb.com
+    - proxy.mvno.rpmobileweb.com
+    - mmsc.cingular.com
+    - wholesale.mmsmvno.com
+    - +.wholesale.mmsmvno.com
+    - epdg.epc.att.net
+    - +.epdg.epc.att.net
+    - sentitlement2.mobile.att.net
+    - vvm.mobile.att.net
+    - epdg.epc.att-idns.net
+    - epdg.epc.mnc410.mcc310.pub.3gppnetwork.org
+    - epdg.epc.mnc150.mcc310.pub.3gppnetwork.org
+    - epdg.epc.mnc280.mcc310.pub.3gppnetwork.org
+    - epdg.epc.mnc950.mcc310.pub.3gppnetwork.org
+    - epdg.epc.mnc180.mcc311.pub.3gppnetwork.org
+    - epdg.epc.mnc100.mcc313.pub.3gppnetwork.org
+    - epdg.epc.mnc260.mcc310.pub.3gppnetwork.org
+    - ss.epdg.epc.mnc260.mcc310.pub.3gppnetwork.org
+    - ss.epdg.epc.geo.mnc260.mcc310.pub.3gppnetwork.org
+    - +.mnc260.mcc310.pub.3gppnetwork.org
+    - crl.t-mobile.com
+    - wo.vzwwo.com
+    - sg.vzwfemto.com
+    - spg.vzw.com
+    - epdg.epc.mnc480.mcc311.pub.3gppnetwork.org
+    - +.mnc480.mcc311.pub.3gppnetwork.org
+  RedPocketIP:
+    type: inline
+    behavior: ipcidr
+    payload:
+    - 66.209.11.33/32
+    - 208.54.0.0/16
+    - 66.94.0.0/19
+    - 206.29.177.36/32
+rules:
+- DOMAIN-SUFFIX,glkvm.cn,DIRECT
+- RULE-SET,QuixPrivate,DIRECT
+- RULE-SET,QuixPrivateIP,DIRECT,no-resolve
+- RULE-SET,QuixAPNS,Direct Switch
+- RULE-SET,QuixAPNSIP,Direct Switch,no-resolve
+- RULE-SET,QuixAdrules,REJECT
+- RULE-SET,QuixAdrulesIP,REJECT,no-resolve
+- RULE-SET,QuixAI,AI
+- RULE-SET,QuixDMCA,DIRECT
+- RULE-SET,QuixDMCAIP,DIRECT,no-resolve
+- RULE-SET,RedPocket,SIM Service
+- RULE-SET,RedPocketIP,SIM Service,no-resolve
+- RULE-SET,QuixTalkatone,SIM Service
+- RULE-SET,QuixTalkatoneIP,SIM Service,no-resolve
+- RULE-SET,QuixAppleCN,Direct Switch
+- RULE-SET,QuixMicrosoftCN,Direct Switch
+- RULE-SET,QuixGamesCN,Direct Switch
+- RULE-SET,QuixSocialmediaCN,Direct Switch
+- RULE-SET,QuixSocialmediaCNIP,Direct Switch,no-resolve
+- RULE-SET,QuixPaypal,PayPal
+- RULE-SET,QuixCrypto,Crypto
+- RULE-SET,QuixYoutube,YouTube
+- RULE-SET,QuixYoutubeIP,YouTube,no-resolve
+- RULE-SET,QuixNetflix,Streaming
+- RULE-SET,QuixNetflixIP,Streaming,no-resolve
+- RULE-SET,QuixDisney,Streaming
+- RULE-SET,QuixHbo,Streaming
+- RULE-SET,QuixSpotify,Streaming
+- RULE-SET,QuixSpotifyIP,Streaming,no-resolve
+- RULE-SET,QuixTwitch,Streaming
+- RULE-SET,QuixTwitchIP,Streaming,no-resolve
+- RULE-SET,QuixPrimevideo,Streaming
+- RULE-SET,QuixHulu,Streaming
+- RULE-SET,QuixAbema,Streaming
+- RULE-SET,QuixBahamut,Streaming
+- RULE-SET,QuixDazn,Streaming
+- RULE-SET,QuixDmm,Streaming
+- RULE-SET,QuixDmmIP,Streaming,no-resolve
+- RULE-SET,QuixMytvsuper,Streaming
+- RULE-SET,QuixNiconico,Streaming
+- RULE-SET,QuixSocialmedia,Social
+- RULE-SET,QuixSocialmediaIP,Social,no-resolve
+- RULE-SET,QuixForum,Social
+- RULE-SET,QuixTiktok,Social
+- RULE-SET,QuixGits,Dev
+- RULE-SET,QuixGames,Games
+- RULE-SET,QuixGamesIP,Games,no-resolve
+- RULE-SET,QuixSpeedtest,Speedtest
+- RULE-SET,QuixGoogleFCM,Google
+- RULE-SET,QuixGoogleFCMIP,Google,no-resolve
+- RULE-SET,QuixGoogle,Google
+- RULE-SET,QuixGoogleIP,Google,no-resolve
+- RULE-SET,QuixOnedrive,Microsoft
+- RULE-SET,QuixMicrosoft,Microsoft
+- RULE-SET,QuixAppleProxy,Apple
+- RULE-SET,QuixAppleTV,Apple
+- RULE-SET,QuixApple,Apple
+- RULE-SET,QuixAppleIP,Apple,no-resolve
+- RULE-SET,QuixEcommerce,Proxy
+- RULE-SET,QuixEcommerceIP,Proxy,no-resolve
+- RULE-SET,QuixCN,Direct Switch
+- RULE-SET,QuixCNIP,Direct Switch,no-resolve
+- RULE-SET,QuixGFW,Proxy
+- RULE-SET,QuixGFWIP,Proxy,no-resolve
+- RULE-SET,QuixProxy,Proxy
+- RULE-SET,QuixProxyIP,Proxy,no-resolve
+- MATCH,Final

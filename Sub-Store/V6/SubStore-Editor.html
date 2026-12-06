@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="release-version" content="1.0.0-rc1">
+  <title>Sub-Store 节点编排</title>
+  <style>:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182230;background:#f3f5f8;font-size:14px;line-height:1.45;--line:#e2e7ee;--muted:#657386;--blue:#315fce;--blue-soft:#edf2ff;--panel:#fff;--green:#18794e;--amber:#996400;--red:#b42318}*{box-sizing:border-box}body{margin:0;min-width:1050px}.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:24px;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #18223008}.brand{display:flex;align-items:center;gap:10px;min-width:200px}.brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#203c73;color:#fff;font-weight:700}.brand strong,.brand small{display:block}.brand small{font-size:11px;color:var(--muted)}.header-state{display:flex;align-items:center;gap:12px;flex:1;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:8px;align-items:center}.badge{padding:4px 9px;border-radius:20px;font-weight:650}.badge.neutral{background:#edf0f4;color:#4b5868}.badge.good{background:#e8f7ef;color:#13683e}.badge.warn{background:#fff5dc;color:#795400}.button{border:1px solid #d6dde6;border-radius:8px;padding:8px 12px;background:#fff;color:#26364b;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}.button:hover:not(:disabled){border-color:#9caec5;background:#f9fbff}.button:disabled{opacity:.48;cursor:not-allowed}.button.primary{background:#315fce;color:#fff;border-color:#315fce}.button.primary:hover:not(:disabled){background:#244da9}.button.quiet{background:#fff}.button.small{padding:6px 9px;font-size:12px}.text-button{border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;cursor:pointer;padding:4px}.hidden{display:none!important}main{padding:18px 22px}.banner{border:1px solid #cbd8f5;border-radius:9px;padding:9px 12px;margin-bottom:12px;background:#f4f7ff;color:#344d80;font-size:12px}.banner.success{border-color:#c7e8d4;background:#effaf3;color:#185c3d}.banner.warning{border-color:#f1d89b;background:#fff9e9;color:#735300}.banner.error{border-color:#f0c2bd;background:#fff3f1;color:#8a261d}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.metrics>div{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#fff}.metrics span{font-size:12px;color:var(--muted)}.metrics strong{font-size:16px}.workspace{display:grid;grid-template-columns:minmax(300px, .96fr) minmax(450px,1.35fr) minmax(280px,.87fr);gap:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;min-width:0;box-shadow:0 1px 3px #14203308}.panel-title{display:flex;justify-content:space-between;align-items:center;padding:13px 14px 10px;border-bottom:1px solid #edf0f4}.panel-title h2{font-size:15px;margin:0}.panel-title p{font-size:11px;color:var(--muted);margin:2px 0 0}.hint{font-size:11px;color:var(--muted)}.imports{display:flex;gap:6px;padding:10px 12px 0}.imports input{display:none}.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px 12px}.filter-grid input,.filter-grid select,.assign-controls select,.property-grid input,.property-grid select,dialog select{width:100%;border:1px solid #d9e0e9;background:#fff;border-radius:7px;padding:7px 8px;font:inherit;font-size:12px;color:#233148}.filter-grid input{grid-column:1/-1}.selection-row{display:flex;align-items:center;gap:6px;padding:0 12px 8px;color:var(--muted);font-size:11px}.selection-row span{margin-right:auto}.source-list{border-top:1px solid #edf0f4;max-height:calc(100vh - 360px);min-height:280px;overflow:auto;padding:5px 10px 12px}.source-heading{position:sticky;top:-5px;z-index:1;display:flex;align-items:center;gap:6px;padding:8px 3px 5px;background:#fff;color:#58677b;font-size:11px;font-weight:700}.source-heading .count{margin-left:auto;color:#8793a2;font-weight:500}
+.source-heading{flex-wrap:wrap}.source-heading .source-title{flex:1}.source-heading .source-meta{flex:1 0 calc(100% - 18px);margin-left:18px;color:#7a8797;font-size:9px;font-weight:400;line-height:1.35}.source-heading .identity-candidate-select{max-width:180px;border:1px solid #d9e0e9;background:#fff;border-radius:6px;padding:4px;font:inherit;font-size:10px}.source-heading[draggable=true]{cursor:grab}.node-row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:start;padding:6px 4px;border-radius:6px;border:1px solid transparent}.node-row:hover{background:#f7f9fc}.node-row.selected{background:#eff4ff;border-color:#dce7ff}.node-row[draggable=true]{cursor:grab}.node-row input{margin:3px 0 0}.node-name{font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.node-meta{font-size:10px;color:var(--muted);margin-top:1px}.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.chip{font-size:9px;border-radius:5px;background:#edf0f4;color:#526174;padding:1px 5px}.chip.blue{background:#eaf0ff;color:#3559a4}.chip.amber{background:#fff4d9;color:#805e0e}.empty-state{padding:14px 8px;color:#8a96a5;font-size:12px}.auto-zone{display:flex;align-items:center;justify-content:space-between;margin:11px 12px 8px;padding:10px 11px;border:1px dashed #b5c6e7;border-radius:8px;background:#f8faff}.auto-zone strong,.auto-zone small{display:block}.auto-zone strong{font-size:12px}.auto-zone small{font-size:10px;color:var(--muted);margin-top:2px}.assign-controls{display:grid;grid-template-columns:1fr 1.05fr 1.35fr auto;gap:6px;padding:0 12px}.dynamic-note{font-size:10px;color:#627187;padding:6px 13px 8px;min-height:26px}.group-cards{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 12px}.group-card{border:1px solid var(--line);border-radius:7px;padding:7px 8px;min-height:38px;background:#fff;display:flex;align-items:center;justify-content:space-between;cursor:default}.group-card.drop-target{outline:2px solid #7396e3;background:#f2f6ff}.group-card strong{font-size:11px}.group-card span{font-size:10px;color:var(--muted)}.group-card.special{background:#f7f8fb}.subsection{border-top:1px solid #edf0f4;padding:10px 12px}.subsection-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.subsection-title h3{font-size:12px;margin:0}.subsection-title span{font-size:10px;color:var(--muted)}.property-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.property-grid label{font-size:10px;color:#657386}.property-grid input,.property-grid select{display:block;margin-top:3px}.property-actions{display:flex;align-items:center;gap:5px;margin-top:8px}.rule-preview{display:flex;flex-direction:column;gap:5px;max-height:145px;overflow:auto}.rule-row{display:flex;align-items:center;gap:6px;border-radius:6px;padding:5px 7px;background:#f6f8fb;font-size:10px}.rule-row strong{font-weight:650}.rule-row small{margin-left:auto;color:var(--muted)}.notice-list{padding:9px 11px}.notice{border-radius:7px;padding:8px 9px;margin-bottom:6px;font-size:11px;background:#fff7e6;border:1px solid #f4e0ad;color:#6c5212}.notice.error{background:#fff2f0;border-color:#efc2bd;color:#84261e}.notice.good{background:#effaf3;border-color:#cdebd8;color:#205f3e}.notice strong{display:block;margin-bottom:2px}.notice button{margin-top:5px}.summary-list{display:grid;gap:4px;max-height:260px;overflow:auto}.summary-row{display:flex;justify-content:space-between;color:#556477;font-size:10px;padding:3px 1px;border-bottom:1px solid #f0f2f5}.summary-row strong{color:#27364b}.state-box{padding:8px 9px;border-radius:7px;background:#f7f8fa;color:#5b6878;font-size:10px}.state-box.good{background:#effaf3;color:#205f3e}.state-box.warn{background:#fff8e8;color:#755500}.advanced{padding:10px 12px;border-top:1px solid #edf0f4;font-size:11px}.advanced summary{cursor:pointer;color:#556477}.advanced textarea{display:block;width:100%;height:130px;margin:8px 0;border:1px solid #d9e0e9;border-radius:7px;padding:7px;font:10px/1.35 ui-monospace,monospace}.dialog-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:16px}dialog{width:min(480px,92vw);border:1px solid #d5dce5;border-radius:12px;padding:18px;box-shadow:0 12px 45px #10182830}dialog::backdrop{background:#10182866}dialog h2{font-size:16px;margin:0 0 7px}dialog p{font-size:12px;color:#59677a}dialog label{display:block;font-size:11px;color:#59677a}dialog select{margin-top:4px}.check-list{display:grid;gap:5px;margin-top:10px}.check-list label{display:flex;gap:7px;align-items:center;padding:6px;border-radius:6px;background:#f6f8fa;font-size:11px;color:#34445a}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #7396e3;outline-offset:1px}@media(max-width:1200px){.workspace{grid-template-columns: minmax(290px,1fr) minmax(430px,1.4fr)}.review{grid-column:1/-1}.source-list{max-height:500px}.header-state{display:none}}
+.dynamic-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 10px}.dynamic-fields label{font-size:10px;color:#657386}.dynamic-fields select,.dynamic-fields input{display:block;width:100%;margin-top:3px;border:1px solid #d9e0e9;background:#fff;border-radius:7px;padding:6px 7px;font:inherit;font-size:11px;color:#233148}
+.chain-dialog{display:grid;gap:9px}.chain-dialog>label{display:block}.chain-dialog input:not([type=checkbox]){width:100%;margin-top:4px;border:1px solid #d9e0e9;border-radius:7px;padding:7px 8px;font:inherit;font-size:12px}.chain-path-picker,.chain-front-picker{display:flex;align-items:end;gap:8px}.chain-path-picker label,.chain-front-picker label{flex:1}.chain-front-order{display:grid;gap:5px;margin:0;padding:0;list-style:none}.chain-front-order li{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#f8fafc;font-size:11px}.chain-front-order li span{flex:1}.chain-order-title{font-size:11px;color:#59677a}.chain-business{margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px}.chain-business legend{font-size:11px;color:#59677a}.chain-business .check-list{grid-template-columns:1fr 1fr}.chain-dialog .state-box{font-size:11px}.group-card.chain-card{display:flex;align-items:center;gap:7px}.group-card.chain-card strong{flex:1}.group-card.chain-card span{white-space:nowrap}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>节点编排</strong><small>Sub-Store · 私有规则工作台</small></div></div>
+    <div class="header-state"><span id="modeBadge" class="badge neutral">离线</span><span id="snapshotLabel">尚未载入节点库</span><span id="revisionLabel">配置未载入</span></div>
+    <div class="toolbar">
+      <button id="connectButton" class="button quiet">连接私有服务器</button>
+      <button id="undoButton" class="button quiet" disabled>撤销</button>
+      <button id="exportButton" class="button quiet" disabled>导出规则</button>
+      <button id="saveButton" class="button primary" disabled>保存并生成</button>
+      <button id="generateButton" class="button quiet hidden">仅重生成配置</button>
+      <button id="refreshButton" class="button quiet hidden">刷新机场节点库</button>
+      <button id="ipqButton" class="button quiet hidden">刷新 IPQuality</button>
+    </div>
+  </header>
+  <main>
+    <div id="banner" class="banner info">先载入节点清单与分组规则。离线演示使用虚构数据，不含真实连接配置。</div>
+    <section class="metrics" aria-label="节点统计">
+      <div><span>节点</span><strong id="metricNodes">—</strong></div><div><span>来源</span><strong id="metricSources">—</strong></div>
+      <div><span>待关注</span><strong id="metricAlerts">—</strong></div><div><span>未保存</span><strong id="metricDirty">否</strong></div>
+    </section>
+    <section class="workspace">
+      <aside class="panel library">
+        <div class="panel-title"><div><h2>节点库</h2><p>按来源筛选、勾选或拖入用途</p></div><button id="demoButton" class="text-button">打开演示</button></div>
+        <div class="imports">
+          <label class="button small">导入 A2<input id="a2File" type="file" accept=".json,application/json"></label>
+          <label class="button small">导入规则<input id="configFile" type="file" accept=".js,.json,text/javascript,application/json"></label>
+          <label class="button small">导入上次清单<input id="previousFile" type="file" accept=".json,application/json"></label>
+        </div>
+        <div class="filter-grid">
+          <input id="searchInput" type="search" placeholder="搜索节点或来源">
+          <select id="sourceFilter"><option value="">全部来源</option></select>
+          <select id="regionFilter"><option value="">全部地区</option></select>
+          <select id="qualityFilter"><option value="">全部质量</option></select>
+          <select id="attributeFilter"><option value="">全部属性</option></select>
+        </div>
+        <div class="selection-row"><span id="selectionCount">已选 0 个</span><button id="selectVisibleButton" class="text-button">全选当前结果</button><button id="clearSelectionButton" class="text-button">清空</button></div>
+        <div id="sourceList" class="source-list"><div class="empty-state">载入 A2 后显示节点</div></div>
+      </aside>
+      <section class="panel assignments">
+        <div class="panel-title"><div><h2>用途编排</h2><p>普通节点默认自动分流；特殊用途通过显式规则保存</p></div><span class="hint">拖拽增加用途</span></div>
+        <div class="auto-zone" data-drop="default"><div><strong>默认自动分流</strong><small>恢复自动规则；不影响人工质量和检测豁免</small></div><button id="restoreSelectionButton" class="button small">恢复所选</button></div>
+        <div class="assign-controls">
+          <select id="groupSelect"></select>
+          <select id="operationSelect"><option value="add">增加用途</option><option value="remove">移除用途</option><option value="only">仅保留所选用途</option></select>
+          <select id="scopeSelect"><option value="exact">仅当前选中节点</option><option value="source">当前来源及未来节点</option><option value="condition">来源及筛选条件（含未来）</option></select>
+          <button id="assignButton" class="button primary small" disabled>应用</button>
+        </div>
+        <div id="onlyGroups" class="check-list hidden" aria-label="仅保留用途"></div>
+        <div id="dynamicNote" class="dynamic-note">精确操作会逐个保存稳定 Node ID。动态操作只会使用下方明确选定的来源与条件。</div>
+        <div class="dynamic-fields">
+          <label>规则来源<select id="ruleSource"><option value="">选择来源</option></select></label>
+          <label>地区<select id="ruleRegion"><option value="">不限</option></select></label>
+          <label>质量<select id="ruleQuality"><option value="">不限</option><option>Trust</option><option>Normal</option><option>Unrated</option><option>UNTESTED</option><option>Risk</option><option>Dead</option></select></label>
+          <label>属性<select id="ruleAttribute"><option value="">不限</option></select></label>
+          <label>倍率<select id="ruleMultiplier"><option value="">不限</option><option value="lte:0.5">≤ 0.5x</option><option value="lte:1">≤ 1x</option><option value="eq:1">= 1x</option><option value="gt:1">&gt; 1x</option></select></label>
+          <label>名称字段<select id="keywordSource"><option value="displayName">安全显示名称</option><option value="originalName">私有原始名称</option></select><input id="ruleKeyword" placeholder="可留空"></label>
+        </div>
+        <div id="groupCards" class="group-cards"></div>
+        <div class="subsection"><div class="subsection-title"><h3>特殊角色与节点属性</h3><span>不改变检测结果</span></div>
+          <div class="property-grid">
+            <label>用途质量<select id="qualityOverride"><option value="">保留检测值</option><option>Trust</option><option>Normal</option><option>Unrated</option></select></label>
+            <label>人工地区<input id="regionOverride" placeholder="例如 US"></label>
+            <label>检测策略<select id="probePolicy"><option value="">保留默认</option><option value="default">允许默认检测</option><option value="ipquality">允许 IPQuality</option><option value="never">免测</option></select></label>
+            <label>增加属性<input id="attributesAdd" placeholder="以逗号分隔"></label>
+            <label>移除属性<input id="attributesRemove" placeholder="以逗号分隔"></label>
+          </div>
+          <div class="check-list role-controls"><label>角色范围<select id="frontRoleScope"><option value="exact">所选节点</option><option value="source">所选来源及未来节点</option></select></label><label><input id="frontRoleMine" type="checkbox"> Mine 前置池</label><label><input id="frontRoleCos" type="checkbox"> COS 前置池</label><button id="saveFrontRolesButton" class="button small" disabled>保存前置池角色</button></div>
+          <div class="property-actions"><button id="savePropertiesButton" class="button small" disabled>保存所选属性</button><button id="clearPropertiesButton" class="text-button" disabled>清除所选人工属性</button><button id="frontToggleButton" class="button small" disabled>切换 Front 资格</button></div>
+        </div>
+        <div class="subsection"><div class="subsection-title"><h3>运行名称</h3><span>不改变 Node ID 或用途</span></div>
+          <div class="property-grid"><label>展示模式<select id="namingMode"><option value="minimal">极简</option><option value="balanced">均衡</option><option value="detailed">详细（默认）</option><option value="custom">自定义</option></select></label></div>
+          <div id="namingFields" class="check-list"></div><div id="namingPreview" class="state-box">导入节点清单后显示预览。</div>
+        </div>
+        <div class="subsection"><div class="subsection-title"><h3>规则预览</h3><span id="ruleCount">—</span></div><div id="rulePreview" class="rule-preview"></div></div>
+      </section>
+      <aside class="panel review">
+        <div class="panel-title"><div><h2>变更与检查</h2><p>特殊节点消失时保留规则并等待处理</p></div></div>
+        <div id="sourceWarnings" class="notice-list"></div>
+        <div id="orphanList" class="notice-list"><div class="empty-state">导入上次 A2 后可比较节点变化</div></div>
+        <div class="subsection"><div class="subsection-title"><h3>分组成员</h3><span id="multiCount">—</span></div><div id="groupSummary" class="summary-list"></div></div>
+        <div class="subsection"><div class="subsection-title"><h3>配置与生成状态</h3></div><div id="generationState" class="state-box">离线编辑状态尚未连接服务器。</div><button id="restoreConfigButton" class="button small hidden">恢复最近有效规则并生成</button></div>
+        <details class="advanced"><summary>高级：导出完整规则文本</summary><textarea id="configText" spellcheck="false" readonly></textarea><button id="copySelectButton" class="button small">选中全部文本</button></details>
+      </aside>
+    </section>
+  </main>
+  <dialog id="rebindDialog"><form method="dialog" id="rebindForm"><h2>重新绑定特殊节点</h2><p id="rebindSummary"></p><label>新节点<select id="rebindTarget"></select></label><div id="rebindOptions" class="check-list"></div><div class="dialog-actions"><button value="cancel" class="button quiet">取消</button><button id="confirmRebind" value="confirm" class="button primary">迁移所选设置</button></div></form></dialog>
+  <dialog id="chainDialog"><div class="chain-dialog"><h2>Chain 路径管理</h2><p>显式选择落地、前置顺序和允许的业务。保存只修改本地规则；在线模式仍需点“保存并生成”。</p>
+    <div class="chain-path-picker"><label>现有路径<select id="chainPathSelect"></select></label><button id="chainNewButton" type="button" class="button small">新建路径</button></div>
+    <label>路径 ID<input id="chainPathId" autocomplete="off"></label>
+    <label>Chain 落地<select id="chainLandingSelect"></select></label>
+    <div class="check-list"><label><input id="chainLandingOnly" type="checkbox" checked> 落地只作为 Chain 使用，不进入普通直连组</label><label><input id="chainLandingAuthorized" type="checkbox"> 明确授权该节点作为链式落地</label></div>
+    <div class="chain-front-picker"><label>可用 Front<select id="chainFrontChoice"></select></label><button id="chainFrontAdd" type="button" class="button small">加入前置顺序</button></div>
+    <div class="chain-order-title">前置顺序（上方优先）</div><ol id="chainFrontOrder" class="chain-front-order"></ol>
+    <fieldset class="chain-business"><legend>允许作为以下业务出口</legend><div id="chainBusinessGroups" class="check-list"></div></fieldset>
+    <div class="check-list"><label><input id="chainPathAuthorized" type="checkbox"> 明确授权此链路供所选业务使用</label><label><input id="chainPathEnabled" type="checkbox"> 启用此链路</label></div>
+    <div id="chainValidation" class="state-box">未选择路径</div>
+    <div class="dialog-actions"><button id="chainDeleteButton" type="button" class="button quiet">删除路径</button><button id="chainCloseButton" type="button" class="button quiet">关闭</button><button id="chainSaveButton" type="button" class="button primary">保存路径</button></div>
+  </div></dialog>
+  <script>function createP3GroupEngine() {
+  const groups = ["Proxy", "AI", "Dev", "Social", "YouTube", "Streaming", "Google", "Microsoft", "Crypto", "PayPal", "Games", "Apple", "SIM Service", "Front", "Chain"];
+  const businessGroups = groups.filter(name => !["Front", "Chain"].includes(name));
+  const scopeRank = { default: 0, source: 1, condition: 2, exact: 3 };
+  const allQuality = new Set(["Trust", "Normal", "Unrated", "UNTESTED", "Risk", "Dead"]);
+  const fatalQuality = new Set(["Risk", "Dead"]);
+  const allowedOverrides = new Set(["qualityOverride", "regionOverride", "probePolicy", "attributesAdd", "attributesRemove"]);
+  const selectorKeys = new Set(["sourceIds", "region", "quality", "attributesAny", "attributesAll", "attributesNone", "displayNameIncludes", "originalNameIncludes", "nodeIds", "multiplier"]);
+  const forbiddenOverrideQualities = new Set(["Risk", "Dead"]);
+
+  function stable(value) {
+    if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
+    if (value && typeof value === "object") return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(",")}}`;
+    return JSON.stringify(value);
+  }
+  function digest(text) {
+    let a = 0x811c9dc5, b = 0x9e3779b9;
+    for (let i = 0; i < text.length; i++) {
+      a = Math.imul(a ^ text.charCodeAt(i), 0x01000193);
+      b = Math.imul(b ^ text.charCodeAt(i), 0x85ebca6b);
+    }
+    return `${(a >>> 0).toString(16).padStart(8, "0")}${(b >>> 0).toString(16).padStart(8, "0")}`;
+  }
+  function graphHasCycle(graph) {
+    const visiting = new Set(), visited = new Set();
+    function visit(name) {
+      if (visiting.has(name)) return false;
+      if (visited.has(name)) return true;
+      visiting.add(name);
+      for (const next of graph[name] || []) if (Object.hasOwn(graph, next) && !visit(next)) return false;
+      visiting.delete(name);
+      visited.add(name);
+      return true;
+    }
+    for (const name of Object.keys(graph || {})) if (!visit(name)) return false;
+    return true;
+  }
+  function validateOverride(record, label, errors) {
+    if (!record || typeof record !== "object" || Array.isArray(record)) { errors.push(`${label} must be an object`); return; }
+    for (const key of Object.keys(record)) if (!allowedOverrides.has(key)) errors.push(`${label} has unknown key ${key}`);
+    if (record.qualityOverride != null && (!allQuality.has(record.qualityOverride) || forbiddenOverrideQualities.has(record.qualityOverride))) errors.push(`${label}.qualityOverride is invalid`);
+    if (record.regionOverride != null && (typeof record.regionOverride !== "string" || !/^[A-Z0-9_-]{2,12}$/.test(record.regionOverride))) errors.push(`${label}.regionOverride is invalid`);
+    if (record.probePolicy != null && !["default", "ipquality", "never"].includes(record.probePolicy)) errors.push(`${label}.probePolicy is invalid`);
+    for (const key of ["attributesAdd", "attributesRemove"]) if (record[key] != null && (!Array.isArray(record[key]) || record[key].some(value => typeof value !== "string"))) errors.push(`${label}.${key} must be a string array`);
+  }
+  function validateConfig(config) {
+    const errors = [];
+    if (!config || typeof config !== "object" || Array.isArray(config)) return ["config must be an object"];
+    const keys = new Set(["schemaVersion", "revision", "groups", "ordering", "maxStaleSourceMs", "sourceOverrides", "nodeOverrides", "rules", "frontNodes", "frontSourceIds", "frontRoleRules", "naming", "chainLandings", "chainPaths", "crossBusinessFallbacks"]);
+    for (const key of Object.keys(config)) if (!keys.has(key)) errors.push(`unknown config key ${key}`);
+    if (config.schemaVersion !== "p3-group-config/v1") errors.push("unsupported schemaVersion");
+    if (typeof config.revision !== "string" || !config.revision) errors.push("revision must be a nonempty string");
+    if (stable(config.groups) !== stable(groups)) errors.push("group catalog mismatch");
+    if (config.naming != null) {
+      const naming = config.naming;
+      const nameFields = new Set(["region", "source", "attributes", "quality", "networkIdentity", "multiplier", "originalName", "nodeId"]);
+      if (!naming || typeof naming !== "object" || Array.isArray(naming)) errors.push("naming must be an object");
+      else {
+        for (const key of Object.keys(naming)) if (!new Set(["mode", "fields"]).has(key)) errors.push(`naming has unknown key ${key}`);
+        if (!new Set(["minimal", "balanced", "detailed", "custom"]).has(naming.mode)) errors.push("naming.mode is invalid");
+        if (naming.fields != null && (!Array.isArray(naming.fields) || naming.fields.some(field => !nameFields.has(field)) || new Set(naming.fields).size !== naming.fields.length)) errors.push("naming.fields is invalid");
+        if (naming.mode === "custom" && !Array.isArray(naming.fields)) errors.push("custom naming requires fields");
+      }
+    }
+    if (config.maxStaleSourceMs != null && (!Number.isFinite(config.maxStaleSourceMs) || config.maxStaleSourceMs <= 0)) errors.push("maxStaleSourceMs must be a positive warning threshold");
+    if (!config.ordering || typeof config.ordering !== "object" || Array.isArray(config.ordering)) errors.push("ordering must be an object");
+    else for (const [key, value] of Object.entries(config.ordering)) if (!new Set(["source", "region"]).has(key) || !Array.isArray(value) || value.some(x => typeof x !== "string")) errors.push(`ordering.${key} must be a string array`);
+    for (const [label, records] of [["sourceOverrides", config.sourceOverrides], ["nodeOverrides", config.nodeOverrides]]) {
+      if (!records || typeof records !== "object" || Array.isArray(records)) { errors.push(`${label} must be an object`); continue; }
+      for (const [id, record] of Object.entries(records)) {
+        if (!id || /[\r\n]/.test(id)) errors.push(`${label} has an invalid selector`);
+        validateOverride(record, `${label}.${id}`, errors);
+      }
+    }
+    if (!Array.isArray(config.rules)) errors.push("rules must be an array");
+    else {
+      const ids = new Set();
+      for (const [index, rule] of config.rules.entries()) {
+        const label = `rules[${index}]`;
+        if (!rule || typeof rule !== "object" || Array.isArray(rule)) { errors.push(`${label} must be an object`); continue; }
+        for (const key of Object.keys(rule)) if (!new Set(["id", "scope", "op", "selector", "groups"]).has(key)) errors.push(`${label} has unknown key ${key}`);
+        if (typeof rule.id !== "string" || !rule.id || ids.has(rule.id)) errors.push(`${label} has an invalid or duplicate id`);
+        ids.add(rule.id);
+        if (!(rule.scope in scopeRank)) errors.push(`${label}.scope is invalid`);
+        if (!("default add remove only".split(" ").includes(rule.op))) errors.push(`${label}.op is invalid`);
+        if (rule.scope === "default" && rule.op !== "default") errors.push(`${label} default scope requires default op`);
+        if (rule.scope !== "default" && rule.op === "default") errors.push(`${label} non-default scope cannot use default op`);
+        if (!rule.selector || typeof rule.selector !== "object" || Array.isArray(rule.selector)) errors.push(`${label}.selector must be an object`);
+        else for (const [key, value] of Object.entries(rule.selector)) {
+          if (!selectorKeys.has(key)) errors.push(`${label}.selector has unknown key ${key}`);
+          else if (key === "multiplier") {
+            const ops = new Set(["eq", "lt", "lte", "gt", "gte"]);
+            if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some(op => !ops.has(op) || !Number.isFinite(value[op]))) errors.push(`${label}.selector.multiplier is invalid`);
+          } else if (!Array.isArray(value) || value.some(item => typeof item !== "string")) errors.push(`${label}.selector.${key} must be a string array`);
+        }
+        if (!Array.isArray(rule.groups) || !rule.groups.length || rule.groups.some(group => !businessGroups.includes(group) && group !== "Front")) errors.push(`${label}.groups is invalid`);
+        if (rule.scope === "exact" && (!rule.selector?.nodeIds || rule.selector.nodeIds.length !== 1)) errors.push(`${label} exact scope requires one nodeId`);
+      }
+    }
+    for (const key of ["frontNodes", "frontSourceIds", "chainLandings", "chainPaths"]) if (!Array.isArray(config[key])) errors.push(`${key} must be an array`);
+    if (Array.isArray(config.frontNodes)) for (const [i, item] of config.frontNodes.entries()) if (!item || typeof item.nodeId !== "string" || !item.nodeId || Object.keys(item).some(k => k !== "nodeId")) errors.push(`frontNodes[${i}] is invalid`);
+    if (Array.isArray(config.frontSourceIds) && config.frontSourceIds.some(id => typeof id !== "string" || !id)) errors.push("frontSourceIds is invalid");
+    if (config.frontRoleRules != null) {
+      if (!Array.isArray(config.frontRoleRules)) errors.push("frontRoleRules must be an array");
+      else {
+        const ids = new Set();
+        for (const [i, rule] of config.frontRoleRules.entries()) {
+          if (!rule || typeof rule !== "object" || !/^[A-Za-z0-9._-]{1,80}$/.test(rule.id || "") || ids.has(rule.id)
+            || !["source", "exact"].includes(rule.scope) || !["Mine", "COS"].includes(rule.role)) errors.push(`frontRoleRules[${i}] is invalid`);
+          else ids.add(rule.id);
+          if (rule?.scope === "source" && (typeof rule.sourceId !== "string" || !rule.sourceId || rule.nodeId != null)) errors.push(`frontRoleRules[${i}] source selector is invalid`);
+          if (rule?.scope === "exact" && (typeof rule.nodeId !== "string" || !rule.nodeId || rule.sourceId != null)) errors.push(`frontRoleRules[${i}] node selector is invalid`);
+        }
+      }
+    }
+    if (Array.isArray(config.chainLandings)) for (const [i, item] of config.chainLandings.entries()) {
+      if (!item || typeof item.nodeId !== "string" || !item.nodeId || Object.keys(item).some(k => !["nodeId", "chainOnly", "authorized"].includes(k)) || (item.chainOnly != null && typeof item.chainOnly !== "boolean") || (item.authorized != null && typeof item.authorized !== "boolean")) errors.push(`chainLandings[${i}] is invalid`);
+    }
+    if (Array.isArray(config.chainPaths)) {
+      const ids = new Set();
+      for (const [i, path] of config.chainPaths.entries()) {
+        const label = `chainPaths[${i}]`;
+        if (!path || typeof path.pathId !== "string" || !path.pathId || ids.has(path.pathId)) { errors.push(`${label}.pathId is invalid or duplicated`); continue; }
+        ids.add(path.pathId);
+        for (const key of Object.keys(path)) if (!new Set(["pathId", "landingNodeId", "frontNodeIds", "businessGroups", "authorized", "enabled", "overrideLandingRestrictions"]).has(key)) errors.push(`${label} has unknown key ${key}`);
+        if (typeof path.landingNodeId !== "string" || !path.landingNodeId || !Array.isArray(path.frontNodeIds) || path.frontNodeIds.some(id => typeof id !== "string")) errors.push(`${label} endpoint references are invalid`);
+        if (!Array.isArray(path.businessGroups) || path.businessGroups.some(group => !businessGroups.includes(group))) errors.push(`${label}.businessGroups is invalid`);
+        for (const key of ["authorized", "enabled", "overrideLandingRestrictions"]) if (path[key] != null && typeof path[key] !== "boolean") errors.push(`${label}.${key} must be boolean`);
+      }
+    }
+    if (!config.crossBusinessFallbacks || typeof config.crossBusinessFallbacks !== "object" || Array.isArray(config.crossBusinessFallbacks)) errors.push("crossBusinessFallbacks must be an object");
+    else for (const [group, refs] of Object.entries(config.crossBusinessFallbacks)) if (!businessGroups.includes(group) || !Array.isArray(refs) || refs.some(ref => ref !== "Proxy")) errors.push(`crossBusinessFallbacks.${group} is invalid`);
+    return errors;
+  }
+  function matchSelector(node, selector = {}) {
+    const values = {
+      sourceIds: node.sourceId,
+      region: node.region,
+      quality: node.routingQuality,
+      nodeIds: node.nodeId,
+    };
+    for (const key of ["sourceIds", "region", "quality", "nodeIds"]) if (selector[key] && !selector[key].includes(values[key])) return false;
+    const attrs = new Set(node.attributes || []);
+    if (selector.attributesAny && !selector.attributesAny.some(item => attrs.has(item))) return false;
+    if (selector.attributesAll && !selector.attributesAll.every(item => attrs.has(item))) return false;
+    if (selector.attributesNone && selector.attributesNone.some(item => attrs.has(item))) return false;
+    if (selector.displayNameIncludes && !selector.displayNameIncludes.some(item => String(node.displayName || "").includes(item))) return false;
+    if (selector.originalNameIncludes && !selector.originalNameIncludes.some(item => String(node.originalName || "").includes(item))) return false;
+    if (selector.multiplier) {
+      const m = Number.parseFloat(String(node.multiplier || "").replace(/x$/i, ""));
+      if (!Number.isFinite(m)) return false;
+      for (const [op, n] of Object.entries(selector.multiplier)) if ((op === "eq" && m !== n) || (op === "lt" && !(m < n)) || (op === "lte" && !(m <= n)) || (op === "gt" && !(m > n)) || (op === "gte" && !(m >= n))) return false;
+    }
+    return true;
+  }
+  function safeNamePart(value) {
+    return String(value || "")
+      .replace(/https?:\/\/\S+/gi, "URL")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "EMAIL")
+      .replace(/\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/gi, "ID")
+      .replace(/\b(token|password|secret|uuid|key)\s*[:=]\s*[^\s,;]+/gi, "$1=REDACTED")
+      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/\s+/g, " ").trim().slice(0, 64);
+  }
+  function formatDisplayName(node, raw = {}, naming = {}) {
+    const mode = naming.mode || "detailed";
+    const defaults = mode === "minimal" ? ["region", "nodeId"]
+      : mode === "balanced" ? ["region", "source", "attributes", "multiplier", "nodeId"]
+        : mode === "custom" ? naming.fields
+          : ["region", "source", "attributes", "quality", "networkIdentity", "multiplier", "nodeId"];
+    const rawText = String(raw?.name || "");
+    const rawName = rawText.includes("｜") ? rawText.split("｜").slice(1).join("｜") : rawText;
+    const values = {
+      region: node.region || "Unknown",
+      source: node.sourceName || node.sourceId,
+      attributes: (node.attributes || []).join("·"),
+      quality: node.routingQuality || node.measuredQuality || "UNTESTED",
+      networkIdentity: node.networkIdentity || "UNTESTED",
+      multiplier: node.multiplier || "",
+      originalName: rawName,
+      nodeId: String(node.nodeId || "").slice(-8),
+    };
+    const parts = (defaults || []).map(field => safeNamePart(values[field])).filter(Boolean);
+    return parts.join(" ") || `Node ${String(node.nodeId || "").slice(-8)}`;
+  }
+  function mergeAttributes(base, ...overrides) {
+    const values = new Set(Array.isArray(base) ? base : []);
+    for (const override of overrides) {
+      for (const value of override?.attributesRemove || []) values.delete(value);
+      for (const value of override?.attributesAdd || []) values.add(value);
+    }
+    return [...values].sort();
+  }
+  function selectRoleNodes(role, nodes) {
+    const ids = new Set([...(role.nodeIds || []), ...(role.nodeId ? [role.nodeId] : [])]);
+    const sources = new Set(role.sourceIds || []);
+    return nodes.filter(node => ids.has(node.nodeId) || sources.has(node.sourceId));
+  }
+  function buildArtifact(manifest, config, options = {}) {
+    const errors = validateConfig(config);
+    if (errors.length) return { ok: false, errors };
+    if (!manifest || !Array.isArray(manifest.nodes)) return { ok: false, errors: ["manifest.nodes must be an array"] };
+    const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+    const sourceStateById = new Map((manifest.sourceStates || []).map(state => [state.sourceId, state]));
+    const excludeSources = new Set(), staleSources = new Set(), sourceWarnings = [];
+    for (const [sourceId, state] of sourceStateById) {
+      if (state.status === "removed") { excludeSources.add(sourceId); sourceWarnings.push({ code: "SOURCE_REMOVED", sourceId }); }
+      else if (state.protectedIdentityReview) { excludeSources.add(sourceId); sourceWarnings.push({ code: "PROTECTED_SOURCE_IDENTITY_REVIEW_REQUIRED", sourceId, candidates: state.identityCandidates || [] }); }
+      else if (state.identityReviewRequired) { excludeSources.add(sourceId); sourceWarnings.push({ code: "SOURCE_IDENTITY_REVIEW_REQUIRED", sourceId, candidates: state.identityCandidates || [] }); }
+      else if (state.status === "firstFailure") { excludeSources.add(sourceId); sourceWarnings.push({ code: "SOURCE_FIRST_FETCH_FAILED", sourceId }); }
+      else if (["temporaryFailure", "emptyUnconfirmed", "notRefreshed", "identityReviewPending"].includes(state.status)) {
+        staleSources.add(sourceId);
+        sourceWarnings.push({ code: state.status === "emptyUnconfirmed" ? "SOURCE_EMPTY_UNCONFIRMED" : state.status === "identityReviewPending" ? "SOURCE_IDENTITY_REVIEW_PENDING" : "SOURCE_USING_LAST_GOOD", sourceId, lastValidAt: state.lastValidAt || state.lastSuccessAt || null });
+      } else if (!["success", "emptySuccess", "successEmptyConfirmed", "firstEmptyUnconfirmed"].includes(state.status)) {
+        excludeSources.add(sourceId); sourceWarnings.push({ code: "UNKNOWN_SOURCE_STATUS", sourceId });
+      }
+    }
+    const nodes = [], seen = new Set(), duplicateNodeIds = [];
+    for (const raw of manifest.nodes) {
+      if (!raw || typeof raw.nodeId !== "string" || !raw.nodeId || typeof raw.sourceId !== "string" || !raw.sourceId) return { ok: false, errors: ["each node requires nodeId and sourceId"] };
+      if (excludeSources.has(raw.sourceId)) continue;
+      if (seen.has(raw.nodeId)) { duplicateNodeIds.push(raw.nodeId); continue; }
+      seen.add(raw.nodeId);
+      const sourceOverride = config.sourceOverrides[raw.sourceId] || {};
+      const nodeOverride = config.nodeOverrides[raw.nodeId] || {};
+      const measuredQuality = allQuality.has(raw.quality) ? raw.quality : "UNTESTED";
+      const declaredRegion = typeof raw.declaredRegion === "string" && raw.declaredRegion
+        ? raw.declaredRegion
+        : typeof raw.region === "string" && raw.region ? raw.region : "Unknown";
+      const measuredRegion = typeof raw.measuredRegion === "string" && raw.measuredRegion
+        ? raw.measuredRegion
+        : raw.testedAt && typeof raw.region === "string" ? raw.region : null;
+      const overrideQuality = nodeOverride.qualityOverride ?? sourceOverride.qualityOverride ?? null;
+      const qualityOverrideRejected = fatalQuality.has(measuredQuality) && overrideQuality != null;
+      const routingQuality = qualityOverrideRejected ? measuredQuality : (overrideQuality || measuredQuality);
+      const regionOverride = nodeOverride.regionOverride ?? sourceOverride.regionOverride ?? null;
+      const probePolicy = nodeOverride.probePolicy ?? sourceOverride.probePolicy ?? "default";
+      const attributes = mergeAttributes(raw.attributes, sourceOverride, nodeOverride);
+      const hardBlockReasons = [];
+      if (fatalQuality.has(measuredQuality)) hardBlockReasons.push(`measured-${measuredQuality.toLowerCase()}`);
+      const structuralState = options.structuralStateByNodeId?.[raw.nodeId];
+      if (structuralState === "INVALID") hardBlockReasons.push("invalid-connection-structure");
+      if (structuralState === "UNSUPPORTED") hardBlockReasons.push("unsupported-protocol");
+      const state = sourceStateById.has(raw.sourceId) ? sourceStateById.get(raw.sourceId).status : "snapshot-only";
+      const frontRoles = new Set();
+      for (const rule of config.frontRoleRules || []) {
+        if ((rule.scope === "source" && rule.sourceId === raw.sourceId) || (rule.scope === "exact" && rule.nodeId === raw.nodeId)) frontRoles.add(rule.role);
+      }
+      nodes.push({
+        nodeId: raw.nodeId, sourceId: raw.sourceId, displayName: raw.displayName || "", region: regionOverride || measuredRegion || declaredRegion,
+        protected: raw.protected === true,
+        sourceName: raw.sourceName || raw.sourceId || "", originalName: raw.originalName || "",
+        declaredRegion, measuredRegion, regionOverride, multiplier: raw.multiplier ?? null, attributes,
+        frontRoles: [...frontRoles].sort(),
+        measuredQuality, qualityOverride: qualityOverrideRejected ? null : overrideQuality, routingQuality,
+        networkIdentity: raw.networkIdentity || "UNTESTED", availability: raw.availability || "UNTESTED",
+        probePolicy, testedAt: raw.testedAt || null, sourceFreshness: staleSources.has(raw.sourceId) ? "stale" : state,
+        hardBlockReasons, groups: [], removedGroups: [], onlyGroups: null, chainOnly: false,
+      });
+    }
+    const byId = new Map(nodes.map(node => [node.nodeId, node]));
+    const denyById = new Map(nodes.map(node => [node.nodeId, new Set()]));
+    const onlyById = new Map();
+    const unmatchedRules = [];
+    const orderedRules = config.rules.map((rule, index) => ({ rule, index })).sort((a, b) => scopeRank[a.rule.scope] - scopeRank[b.rule.scope] || a.index - b.index);
+    for (const { rule } of orderedRules) {
+      let matched = 0;
+      for (const node of nodes) {
+        if (!matchSelector(node, rule.selector)) continue;
+        matched++;
+        const groupsForNode = new Set(node.groups);
+        const denied = denyById.get(node.nodeId);
+        if (rule.op === "only") {
+          groupsForNode.clear(); denied.clear();
+          for (const group of rule.groups) groupsForNode.add(group);
+          onlyById.set(node.nodeId, new Set(rule.groups));
+        } else if (rule.op === "remove") {
+          for (const group of rule.groups) { groupsForNode.delete(group); denied.add(group); if (onlyById.has(node.nodeId)) onlyById.get(node.nodeId).delete(group); }
+        } else {
+          for (const group of rule.groups) if (!denied.has(group)) { groupsForNode.add(group); if (onlyById.has(node.nodeId)) onlyById.get(node.nodeId).add(group); }
+        }
+        node.groups = [...groupsForNode];
+      }
+      if (!matched && rule.scope === "exact") unmatchedRules.push({ ruleId: rule.id, reason: "node-id-not-present", nodeId: rule.selector.nodeIds[0] });
+      else if (!matched && rule.scope !== "default") unmatchedRules.push({ ruleId: rule.id, reason: "selector-matched-no-nodes" });
+    }
+    for (const nodeId of Object.keys(config.nodeOverrides)) if (!byId.has(nodeId)) unmatchedRules.push({ ruleId: `node-override:${nodeId}`, reason: "node-id-not-present", nodeId });
+    for (const sourceId of Object.keys(config.sourceOverrides)) if (!nodes.some(node => node.sourceId === sourceId)) unmatchedRules.push({ ruleId: `source-override:${sourceId}`, reason: "source-not-present", sourceId });
+    for (const node of nodes) {
+      node.removedGroups = [...denyById.get(node.nodeId)].sort();
+      node.onlyGroups = onlyById.has(node.nodeId) ? [...onlyById.get(node.nodeId)].sort() : null;
+      if (node.hardBlockReasons.length) node.groups = node.groups.filter(group => group === "Front" ? false : !businessGroups.includes(group));
+    }
+    const frontNodeIds = new Set();
+    for (const item of config.frontNodes) {
+      const node = byId.get(item.nodeId);
+      if (!node) unmatchedRules.push({ ruleId: `front:${item.nodeId}`, reason: "node-id-not-present" });
+      else frontNodeIds.add(node.nodeId);
+    }
+    for (const sourceId of config.frontSourceIds) {
+      const matched = nodes.filter(node => node.sourceId === sourceId);
+      if (!matched.length) unmatchedRules.push({ ruleId: `front-source:${sourceId}`, reason: "source-not-present" });
+      for (const node of matched) frontNodeIds.add(node.nodeId);
+    }
+    for (const id of frontNodeIds) {
+      const node = byId.get(id);
+      const frontDenied = node.removedGroups.includes("Front") || (node.onlyGroups && !node.onlyGroups.includes("Front"));
+      if (!node.hardBlockReasons.length && !node.chainOnly && !frontDenied) node.groups = [...new Set([...node.groups, "Front"] )];
+    }
+    const landingRoles = new Map();
+    for (const role of config.chainLandings) {
+      const node = byId.get(role.nodeId);
+      if (!node) { unmatchedRules.push({ ruleId: `landing:${role.nodeId}`, reason: "node-id-not-present" }); continue; }
+      landingRoles.set(role.nodeId, role);
+      node.chainOnly = node.protected === true || role.chainOnly !== false;
+    }
+    for (const node of nodes) if (node.protected) node.chainOnly = true;
+    for (const node of nodes) if (node.chainOnly) node.groups = node.groups.filter(group => !businessGroups.includes(group) && group !== "Front");
+
+    const chainInstances = [], chainWarnings = [];
+    const pathIds = new Set();
+    for (const path of config.chainPaths) {
+      const reasons = [];
+      if (pathIds.has(path.pathId)) reasons.push("duplicate-path-id");
+      pathIds.add(path.pathId);
+      const landing = byId.get(path.landingNodeId);
+      const landingRole = landingRoles.get(path.landingNodeId);
+      if (!landing || !landingRole || landingRole.authorized === false) reasons.push("landing-not-authorized");
+      if (landing && landing.hardBlockReasons.length) reasons.push("landing-hard-blocked");
+      if (!path.frontNodeIds.length) reasons.push("front-list-empty");
+      for (const id of path.frontNodeIds) {
+        const front = byId.get(id);
+        if (!front) reasons.push("front-node-missing");
+        else if (front.hardBlockReasons.length) reasons.push("front-hard-blocked");
+        else if (!front.groups.includes("Front")) reasons.push("front-not-authorized");
+        if (id === path.landingNodeId || landingRoles.has(id)) reasons.push("self-reference-or-chain-landing-used-as-front");
+      }
+      const authorized = path.authorized === true && path.enabled !== false;
+      if (!authorized) reasons.push("chain-path-not-authorized-or-disabled");
+      const conflictGroups = [];
+      if (landing) for (const group of path.businessGroups) {
+        if (landing.removedGroups.includes(group) || (landing.onlyGroups && !landing.onlyGroups.includes(group))) conflictGroups.push(group);
+      }
+      let includedBusinessGroups = path.businessGroups.filter(group => !conflictGroups.includes(group));
+      const warnings = [];
+      if (conflictGroups.length) {
+        warnings.push({ code: "CHAIN_PATH_CONFLICTS_WITH_LANDING_BUSINESS_RULE", groups: conflictGroups });
+        if (path.overrideLandingRestrictions === true) includedBusinessGroups = path.businessGroups.slice();
+      }
+      const structurallyValid = reasons.length === 0;
+      const enabled = structurallyValid && authorized;
+      const evidence = manifest.chainEvidence?.[path.pathId]?.status || "UNVERIFIED";
+      const status = !enabled ? "INVALID" : evidence === "FAILED" ? "FAILED_HISTORY" : "UNVERIFIED";
+      const id = `chain_${digest(path.pathId).slice(0, 12)}`;
+      const result = { id, pathId: path.pathId, landingNodeId: path.landingNodeId, frontNodeIds: path.frontNodeIds.slice(), allowedBusinessGroups: includedBusinessGroups, configuredBusinessGroups: path.businessGroups.slice(), authorized, enabled, status, historicalEvidence: evidence, reasons, warnings };
+      chainInstances.push(result);
+      chainWarnings.push(...warnings.map(warning => ({ pathId: path.pathId, ...warning })));
+    }
+    const memberships = Object.fromEntries(groups.map(group => [group, []]));
+    for (const node of nodes) for (const group of node.groups) if (memberships[group]) memberships[group].push({ type: "node", id: node.nodeId });
+    for (const path of chainInstances) if (path.enabled) for (const group of ["Chain", ...path.allowedBusinessGroups]) memberships[group].push({ type: "chain", id: path.id });
+    for (const members of Object.values(memberships)) members.sort((a, b) => a.id.localeCompare(b.id));
+    const nodeRecords = nodes.map(node => {
+      const executionState = node.hardBlockReasons.length ? "BLOCKED" : node.chainOnly ? "CHAIN_ONLY" : "CLIENT_RUNTIME_CHECK_REQUIRED";
+      return { ...node, executionState };
+    }).sort((a, b) => (config.ordering.source.indexOf(a.sourceId) < 0 ? 999 : config.ordering.source.indexOf(a.sourceId)) - (config.ordering.source.indexOf(b.sourceId) < 0 ? 999 : config.ordering.source.indexOf(b.sourceId)) || (config.ordering.region.indexOf(a.region) < 0 ? 999 : config.ordering.region.indexOf(a.region)) - (config.ordering.region.indexOf(b.region) < 0 ? 999 : config.ordering.region.indexOf(b.region)) || a.nodeId.localeCompare(b.nodeId));
+    const excluded = nodeRecords.filter(node => !node.groups.some(group => businessGroups.includes(group))).map(node => ({ nodeId: node.nodeId, sourceId: node.sourceId, reasons: node.hardBlockReasons.length ? node.hardBlockReasons : node.chainOnly ? ["chain-only-landing"] : ["no-business-group-rule"] }));
+    const summaryNodes = nodeRecords.map(({ nodeId, sourceId, sourceName, displayName, originalName, region, measuredRegion, regionOverride, multiplier, attributes, measuredQuality, qualityOverride, routingQuality, networkIdentity, availability, probePolicy, sourceFreshness, executionState, frontRoles, groups: nodeGroups, removedGroups, onlyGroups, hardBlockReasons, chainOnly }) => ({ nodeId, sourceId, sourceName, displayName, originalName, region, measuredRegion, regionOverride, multiplier, attributes, measuredQuality, qualityOverride, routingQuality, networkIdentity, availability, probePolicy, sourceFreshness, executionState, frontRoles, groups: nodeGroups, removedGroups, onlyGroups, hardBlockReasons, chainOnly }));
+    const snapshotVersion = digest(stable(summaryNodes));
+    return { ok: true, artifact: {
+      schemaVersion: "p3-artifact-b/v1", snapshotVersion, configVersion: config.revision,
+      groups: memberships, nodes: summaryNodes, chainInstances, excluded, unmatchedRules,
+      sourceWarnings, chainWarnings, duplicateNodeIds: duplicateNodeIds.length,
+      sourceStates: [...sourceStateById.values()].map(state => ({ sourceId: state.sourceId, status: state.status, lastSuccessAt: state.lastSuccessAt || null, nodeCount: Number.isFinite(state.nodeCount) ? state.nodeCount : null })),
+    } };
+  }
+  function isBusinessEligible(node, root, config) {
+    if (!node || node.hardBlockReasons.length || node.chainOnly || node.removedGroups.includes(root) || (node.onlyGroups && !node.onlyGroups.includes(root))) return false;
+    if (node.groups.includes(root)) return true;
+    return (config.crossBusinessFallbacks[root] || []).includes("Proxy") && node.groups.includes("Proxy") && !node.removedGroups.includes(root) && (!node.onlyGroups || node.onlyGroups.includes(root));
+  }
+  function planIPQuality(manifest, config) {
+    const errors = validateConfig(config);
+    if (errors.length) return { ok: false, errors };
+    const selected = [], exempt = [];
+    for (const node of manifest?.nodes || []) {
+      const policy = config.nodeOverrides[node.nodeId]?.probePolicy ?? config.sourceOverrides[node.sourceId]?.probePolicy ?? "default";
+      (policy === "never" ? exempt : selected).push(node.nodeId);
+    }
+    return { ok: true, selectedNodeIds: selected, exemptNodeIds: exempt, args: { "过滤Risk": "1", "过滤失效": "0", "失效复检": "0" } };
+  }
+  function isStrictQuality(node, level) { return node.routingQuality === level; }
+  function multiplierValue(node) { const value = Number.parseFloat(String(node.multiplier || "").replace(/x$/i, "")); return Number.isFinite(value) ? value : Infinity; }
+  function validateProfile(profile, artifact, config, profileName) {
+    const errors = [], warnings = [];
+    const proxies = profile.proxies || [], groupsList = profile["proxy-groups"] || [];
+    const proxyNames = new Set(), groupByName = new Map();
+    for (const proxy of proxies) {
+      if (!proxy?.name || proxyNames.has(proxy.name)) errors.push("proxy names are empty or duplicated");
+      proxyNames.add(proxy.name);
+    }
+    for (const group of groupsList) {
+      if (!group?.name || groupByName.has(group.name)) errors.push("proxy group names are empty or duplicated");
+      groupByName.set(group.name, group);
+    }
+    for (const name of groupByName.keys()) if (proxyNames.has(name)) errors.push("proxy and proxy-group names collide");
+    const known = new Set([...proxyNames, ...groupByName.keys(), "DIRECT", "REJECT", "PASS", "GLOBAL", "COMPATIBLE"]);
+    const graph = {};
+    for (const group of groupsList) {
+      const refs = Array.isArray(group.proxies) ? group.proxies : [];
+      graph[group.name] = [];
+      for (const ref of refs) {
+        if (!known.has(ref)) errors.push(`invalid reference in ${group.name}`);
+        else if (groupByName.has(ref)) graph[group.name].push(ref);
+      }
+      if (!refs.length && !(group["empty-fallback"] === "REJECT")) warnings.push({ code: "EMPTY_GROUP_WITHOUT_REJECT", group: group.name });
+    }
+    if (!graphHasCycle(graph)) errors.push("proxy-group graph contains a cycle");
+    for (const proxy of proxies) if (proxy["dialer-proxy"] && !groupByName.has(proxy["dialer-proxy"]) && !proxyNames.has(proxy["dialer-proxy"])) errors.push("dialer-proxy reference is missing");
+    function groupReachableProxy(groupName, targetProxyName, visited = new Set()) {
+      if (visited.has(groupName)) return false;
+      visited.add(groupName);
+      const group = groupByName.get(groupName);
+      if (!group) return false;
+      for (const ref of group.proxies || []) {
+        if (ref === targetProxyName) return true;
+        if (groupByName.has(ref) && groupReachableProxy(ref, targetProxyName, visited)) return true;
+      }
+      return false;
+    }
+    for (const proxy of proxies) {
+      const dialer = proxy["dialer-proxy"];
+      if (dialer && (dialer === proxy.name || groupReachableProxy(dialer, proxy.name))) errors.push("dialer-proxy dependency contains a cycle");
+    }
+    const groupNames = new Set(groupByName.keys());
+    for (const rule of profile.rules || []) {
+      if (typeof rule !== "string") continue;
+      const parts = rule.split(",");
+      if (parts.length < 2) continue;
+      if (parts[0] === "RULE-SET" && !Object.hasOwn(profile["rule-providers"] || {}, parts[1])) errors.push("rule-provider reference is missing");
+      let target = parts[parts.length - 1];
+      if (["no-resolve", "src", "src-port"].includes(target) && parts.length >= 3) target = parts[parts.length - 2];
+      if (target && !groupNames.has(target) && !proxyNames.has(target) && !["DIRECT", "REJECT", "PASS", "GLOBAL", "COMPATIBLE"].includes(target)) errors.push("rule target is missing");
+    }
+    const proxyToNodeId = Object.fromEntries(proxies.map(proxy => [proxy.name, proxy.__p3NodeId]).filter(([, id]) => id));
+    const proxyToChain = Object.fromEntries(proxies.map(proxy => [proxy.name, proxy.__p3PathId]).filter(([, id]) => id));
+    function reachable(root) {
+      const found = new Set(), visited = new Set();
+      function visit(name) {
+        if (visited.has(name)) return;
+        visited.add(name);
+        const group = groupByName.get(name);
+        if (!group) { found.add(name); return; }
+        for (const ref of group.proxies || []) visit(ref);
+      }
+      visit(root);
+      return found;
+    }
+    const businessReachability = {};
+    for (const root of businessGroups) {
+      if (!groupByName.has(root)) continue;
+      const members = reachable(root);
+      const nodeIds = [];
+      for (const name of members) {
+        const nodeId = proxyToNodeId[name];
+        const pathId = proxyToChain[name];
+        if (nodeId) {
+          nodeIds.push(nodeId);
+          const node = artifact.nodes.find(record => record.nodeId === nodeId);
+          if (!isBusinessEligible(node, root, config)) errors.push(`business policy leak from ${root}`);
+        }
+        if (pathId) {
+          const path = artifact.chainInstances.find(record => record.pathId === pathId);
+          if (!path?.enabled || !path.allowedBusinessGroups.includes(root)) errors.push(`chain policy leak from ${root}`);
+        }
+      }
+      businessReachability[root] = {
+        nodeCount: nodeIds.length,
+        chainCount: [...members].filter(name => proxyToChain[name]).length,
+        directReachable: members.has("DIRECT"),
+        rejectReachable: members.has("REJECT"),
+      };
+    }
+    const specialGroupReachability = {};
+    for (const root of ["Final", "Direct Switch", "Fallback", "All Nodes", "Front Proxy", "Chain"]) {
+      if (!groupByName.has(root)) continue;
+      const members = reachable(root);
+      if (root === "Front Proxy") for (const name of members) {
+        const nodeId = proxyToNodeId[name];
+        const node = nodeId && artifact.nodes.find(record => record.nodeId === nodeId);
+        if (node && (node.removedGroups.includes("Front") || (node.onlyGroups && !node.onlyGroups.includes("Front")))) errors.push("Front Proxy bypasses an explicit Front restriction");
+      }
+      specialGroupReachability[root] = {
+        nodeCount: [...members].filter(name => proxyToNodeId[name]).length,
+        chainCount: [...members].filter(name => proxyToChain[name]).length,
+        directReachable: members.has("DIRECT"),
+        rejectReachable: members.has("REJECT"),
+      };
+    }
+    const nameSet = new Set(groupsList.map(group => group.name));
+    for (const node of artifact.nodes.filter(record => record.chainOnly)) {
+      const rawDefinition = proxies.find(proxy => proxy.__p3NodeId === node.nodeId);
+      if (rawDefinition) errors.push("chain-only landing was emitted as a direct node");
+    }
+    for (const proxy of proxies) { delete proxy.__p3NodeId; delete proxy.__p3PathId; }
+    return { ok: errors.length === 0, errors: [...new Set(errors)], warnings, businessReachability, specialGroupReachability, groupCount: nameSet.size, proxyCount: proxies.length };
+  }
+  function renderProfile(templateInput, artifact, config, definitionsByNodeId, profileName) {
+    const template = JSON.parse(JSON.stringify(templateInput));
+    const errors = [];
+    if (!Array.isArray(template["proxy-groups"])) return { ok: false, errors: ["template proxy-groups is invalid"] };
+    const nodeById = new Map(artifact.nodes.map(node => [node.nodeId, node]));
+    const groupsByName = new Map(template["proxy-groups"].map(group => [group.name, group]));
+    const sourceGroups = template["proxy-groups"].map(group => JSON.parse(JSON.stringify(group)));
+    const businessRootSet = new Set(businessGroups.filter(group => groupsByName.has(group)));
+    if (businessRootSet.size !== businessGroups.length) errors.push("template is missing a required business policy group");
+    const staticProxyDefinitions = Array.isArray(template.proxies) ? template.proxies.map(proxy => JSON.parse(JSON.stringify(proxy))) : [];
+    const definitions = staticProxyDefinitions, proxyNameById = new Map(), chainNameById = new Map();
+    const usedProxyNames = new Set(staticProxyDefinitions.map(proxy => proxy.name).filter(Boolean));
+    function uniqueName(base, suffix) {
+      let name = String(base || suffix).replace(/[\r\n\0]/g, " ").trim() || suffix;
+      if (usedProxyNames.has(name)) name = `${name} [${suffix}]`;
+      let index = 2, candidate = name;
+      while (usedProxyNames.has(candidate)) candidate = `${name} (${index++})`;
+      usedProxyNames.add(candidate);
+      return candidate;
+    }
+    for (const node of artifact.nodes) {
+      const raw = definitionsByNodeId[node.nodeId];
+      if (!raw || node.hardBlockReasons.length || node.chainOnly) continue;
+      const name = uniqueName(formatDisplayName(node, raw, config.naming || { mode: "detailed" }), node.nodeId.slice(-8));
+      const definition = { ...raw, name };
+      for (const key of Object.keys(definition)) if (/^p\d/i.test(key) || key.startsWith("_") || ["subName", "collectionName", "id", "resolved"].includes(key)) delete definition[key];
+      delete definition["dialer-proxy"];
+      definition.__p3NodeId = node.nodeId;
+      definitions.push(definition);
+      proxyNameById.set(node.nodeId, name);
+    }
+    const frontOptions = sourceGroups.find(group => group.name === "Front Manual") || sourceGroups.find(group => group.type === "select") || { type: "select", "empty-fallback": "REJECT" };
+    const generatedFrontGroups = [];
+    for (const path of artifact.chainInstances) {
+      if (!path.enabled) continue;
+      const landing = definitionsByNodeId[path.landingNodeId];
+      if (!landing) { errors.push(`chain ${path.pathId} landing definition is unavailable`); continue; }
+      const frontNames = path.frontNodeIds.map(id => proxyNameById.get(id)).filter(Boolean);
+      if (!frontNames.length || frontNames.length !== path.frontNodeIds.length) { errors.push(`chain ${path.pathId} has an unusable Front`); continue; }
+      const frontName = `Front @${path.pathId}`;
+      const frontGroup = { ...JSON.parse(JSON.stringify(frontOptions)), name: frontName, type: "select", proxies: frontNames, "empty-fallback": "REJECT" };
+      for (const key of ["include-all", "filter", "exclude-filter", "use"]) delete frontGroup[key];
+      generatedFrontGroups.push(frontGroup);
+      const chainName = uniqueName(`Chain @${path.pathId}`, path.id.slice(-8));
+      const chainDefinition = { ...landing, name: chainName, "dialer-proxy": frontName };
+      for (const key of Object.keys(chainDefinition)) if (/^p\d/i.test(key) || key.startsWith("_") || ["subName", "collectionName", "id", "resolved"].includes(key)) delete chainDefinition[key];
+      chainDefinition.__p3PathId = path.pathId;
+      definitions.push(chainDefinition);
+      chainNameById.set(path.id, chainName);
+    }
+    if (errors.length) return { ok: false, errors };
+    const euCodes = new Set(["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"]);
+    function nodeEligible(node, root) {
+      return root === "__global__" ? !node.hardBlockReasons.length && !node.chainOnly && node.groups.includes("Proxy") : isBusinessEligible(node, root, config);
+    }
+    function filterNodes(root, predicate) {
+      return artifact.nodes.filter(node => proxyNameById.has(node.nodeId) && nodeEligible(node, root) && predicate(node)).map(node => proxyNameById.get(node.nodeId));
+    }
+    function dynamicMembers(name, root) {
+      if (name === "Proxy" || name === "All Nodes") return filterNodes(root, node => node.groups.includes("Proxy"));
+      if (name === "Front Manual" || name === "US Front Auto") return artifact.nodes.filter(node => proxyNameById.has(node.nodeId) && !node.hardBlockReasons.length && node.groups.includes("Front") && (name !== "US Front Auto" || node.region === "US")).map(node => proxyNameById.get(node.nodeId));
+      if (name === "Mine") return artifact.nodes.filter(node => proxyNameById.has(node.nodeId) && !node.hardBlockReasons.length && node.groups.includes("Front") && node.frontRoles.includes("Mine")).map(node => proxyNameById.get(node.nodeId));
+      if (name === "COS Auto" || name === "COS US Auto") return artifact.nodes.filter(node => proxyNameById.has(node.nodeId) && !node.hardBlockReasons.length && node.groups.includes("Front") && node.frontRoles.includes("COS") && (name !== "COS US Auto" || node.region === "US")).map(node => proxyNameById.get(node.nodeId));
+      if (name === "Chain") return artifact.chainInstances.filter(path => path.enabled && (root === "__global__" || path.allowedBusinessGroups.includes(root))).map(path => chainNameById.get(path.id)).filter(Boolean);
+      if (name === "Egress Auto") return filterNodes(root, node => node.region === "US" && node.attributes.includes("Egress"));
+      if (name === "Unrated Backup") return filterNodes(root, node => node.attributes.includes("Egress") === false && ["Unrated", "UNTESTED"].includes(node.routingQuality));
+      if (name === "YouTube Auto") return filterNodes(root, node => node.groups.includes("YouTube") && node.attributes.includes("Bulk") && ["Trust", "Normal"].some(level => isStrictQuality(node, level)) && multiplierValue(node) <= 1);
+      if (name === "YouTube Bulk") return filterNodes(root, node => node.groups.includes("YouTube") && node.attributes.includes("Bulk") && ["Trust", "Normal"].some(level => isStrictQuality(node, level)));
+      if (name === "YouTube Manual") return filterNodes(root, node => node.groups.includes("YouTube") && node.attributes.includes("Bulk"));
+      const region = name.match(/^(HK|TW|SG|JP|KR|US|CA|AU|UK|EU) (Auto|Manual|Trust)$/);
+      if (region) {
+        const [, code, tier] = region;
+        const matchRegion = node => code === "EU" ? euCodes.has(node.region) : node.region === code;
+        return filterNodes(root, node => !node.attributes.includes("Egress") && matchRegion(node) && (tier === "Auto" ? ["Trust", "Normal"].some(level => isStrictQuality(node, level)) : tier === "Trust" ? isStrictQuality(node, "Trust") : ["Trust", "Normal", "Unrated", "UNTESTED"].includes(node.routingQuality)));
+      }
+      if (knownRegions.has(name)) return [];
+      return [];
+    }
+    const rawRoots = new Map(sourceGroups.map(group => [group.name, group]));
+    const autoTemplate = sourceGroups.find(group => ["url-test", "smart"].includes(group.type)) || { type: "url-test", interval: 300, "empty-fallback": "REJECT" };
+    if (!rawRoots.has("Unrated Backup")) rawRoots.set("Unrated Backup", { ...JSON.parse(JSON.stringify(autoTemplate)), name: "Unrated Backup", proxies: [] });
+    const fallback = rawRoots.get("Fallback");
+    if (fallback && Array.isArray(fallback.proxies) && !fallback.proxies.includes("Unrated Backup")) fallback.proxies.push("Unrated Backup");
+    const dynamicNames = new Set(["Proxy", "All Nodes", "Front Manual", "US Front Auto", "Mine", "COS Auto", "COS US Auto", "Chain", "Egress Auto", "Unrated Backup", "YouTube Auto", "YouTube Bulk", "YouTube Manual"]);
+    for (const name of rawRoots.keys()) if (/^(HK|TW|SG|JP|KR|US|CA|AU|UK|EU) (Auto|Manual|Trust)$/.test(name)) dynamicNames.add(name);
+    const generatedByName = new Map();
+    const aliasName = (name, root) => root === "__global__" || name === root ? name : `${name} [${root}]`;
+    function cloneGroup(name, root, asRoot = false, active = new Set()) {
+      const original = rawRoots.get(name);
+      if (!original) return null;
+      const outputName = aliasName(name, root);
+      const cacheKey = `${root}\0${name}`;
+      if (generatedByName.has(cacheKey)) return generatedByName.get(cacheKey);
+      if (active.has(name)) { errors.push(`template policy graph contains a cycle: ${[...active, name].join(" -> ")} (${root})`); return null; }
+      active.add(name);
+      const group = JSON.parse(JSON.stringify(original));
+      group.name = outputName;
+      for (const key of ["include-all", "filter", "exclude-filter", "use"]) delete group[key];
+      const globalProxyTree = name === "Proxy" && root === "__global__";
+      if ((dynamicNames.has(name) && !globalProxyTree) || original["include-all"] || original.filter || original["exclude-filter"]) {
+        group.proxies = dynamicMembers(name, root);
+      } else {
+        const originalRefs = Array.isArray(original.proxies) ? original.proxies : [];
+        const refs = [];
+        for (const ref of originalRefs) {
+          if (ref === "DIRECT" || ref === "REJECT" || ref === "PASS") refs.push(ref);
+          else if (rawRoots.has(ref)) refs.push(cloneGroup(ref, root, false, active)?.name || ref);
+          else if (usedProxyNames.has(ref)) refs.push(ref);
+          else refs.push(ref);
+        }
+        group.proxies = refs;
+      }
+      if (!Array.isArray(group.proxies)) group.proxies = [];
+      if (!group.proxies.length) {
+        group.proxies = ["REJECT"];
+        group["empty-fallback"] = "REJECT";
+      }
+      active.delete(name);
+      generatedByName.set(cacheKey, group);
+      return group;
+    }
+    const globalGroups = [], scopedGroups = [];
+    for (const name of rawRoots.keys()) {
+      if (name === "Unrated Backup") continue;
+      if (businessRootSet.has(name) && name !== "Proxy") {
+        const scoped = cloneGroup(name, name, true);
+        if (scoped) globalGroups.push(scoped);
+      } else {
+        const global = cloneGroup(name, "__global__", true);
+        if (global) globalGroups.push(global);
+      }
+    }
+    for (const [key, group] of generatedByName) if (!key.startsWith("__global__\0") && !rawRoots.has(group.name)) scopedGroups.push(group);
+    const existingGroupNames = new Set(globalGroups.map(group => group.name));
+    for (const group of scopedGroups) if (!existingGroupNames.has(group.name)) { existingGroupNames.add(group.name); globalGroups.push(group); }
+    if (!existingGroupNames.has("Unrated Backup")) globalGroups.push(cloneGroup("Unrated Backup", "__global__", true));
+    for (const group of generatedFrontGroups) if (!existingGroupNames.has(group.name)) { existingGroupNames.add(group.name); globalGroups.push(group); }
+    const frontProxyRoot = globalGroups.find(group => group.name === "Front Proxy");
+    const globalProxy = globalGroups.find(group => group.name === "Proxy");
+    if (frontProxyRoot && globalProxy) {
+      const frontFallbackName = "Proxy [Front]";
+      const frontFallbackMembers = artifact.nodes.filter(node => proxyNameById.has(node.nodeId)
+        && !node.hardBlockReasons.length && !node.chainOnly && node.groups.includes("Proxy")
+        && !node.removedGroups.includes("Front") && (!node.onlyGroups || node.onlyGroups.includes("Front")))
+        .map(node => proxyNameById.get(node.nodeId));
+      frontProxyRoot.proxies = frontProxyRoot.proxies.map(ref => ref === "Proxy" ? frontFallbackName : ref);
+      if (!existingGroupNames.has(frontFallbackName)) {
+        const frontFallback = { ...JSON.parse(JSON.stringify(globalProxy)), name: frontFallbackName, proxies: frontFallbackMembers };
+        if (!frontFallback.proxies.length) {
+          frontFallback.proxies = ["REJECT"];
+          frontFallback["empty-fallback"] = "REJECT";
+        }
+        globalGroups.push(frontFallback);
+        existingGroupNames.add(frontFallbackName);
+      }
+    }
+    template.proxies = definitions;
+    delete template["proxy-providers"];
+    for (const key of Object.keys(template)) if (/^x-/.test(key)) delete template[key];
+    template["proxy-groups"] = globalGroups;
+    const profileCheck = validateProfile(template, artifact, config, profileName);
+    if (!profileCheck.ok) return { ok: false, errors: [...errors, ...profileCheck.errors], profileCheck };
+    profileCheck.profileName = profileName;
+    return { ok: true, profile: template, profileCheck, proxyNameById: Object.fromEntries(proxyNameById), chainNameById: Object.fromEntries(chainNameById) };
+  }
+  function counts(artifact) { return Object.fromEntries(Object.entries(artifact.groups).map(([group, members]) => [group, members.length])); }
+  return { groups, businessGroups, validateConfig, matchSelector, formatDisplayName, buildArtifact, planIPQuality, renderProfile, validateProfile, counts, stable, digest };
+}
+
+if (typeof module !== "undefined") module.exports = createP3GroupEngine;
+if (typeof globalThis !== "undefined") globalThis.createP3GroupEngine = createP3GroupEngine;
+
+  (function (root, factory) {
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.P5Logic = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  const businessGroups = ["Proxy", "AI", "Dev", "Social", "YouTube", "Streaming", "Google", "Microsoft", "Crypto", "PayPal", "Games", "Apple", "SIM Service"];
+  const clone = value => JSON.parse(JSON.stringify(value));
+  function collectSpecialReferences(config) {
+    const refs = new Map();
+    const add = (id, kind) => { if (!id) return; const set = refs.get(id) || new Set(); set.add(kind); refs.set(id, set); };
+    for (const rule of config?.rules || []) if (rule.scope === "exact") for (const id of rule.selector?.nodeIds || []) add(id, "精确用途规则");
+    for (const id of Object.keys(config?.nodeOverrides || {})) add(id, "人工节点属性");
+    for (const item of config?.frontNodes || []) add(item.nodeId, "Front 资格");
+    for (const item of config?.chainLandings || []) add(item.nodeId, "Chain 落地角色");
+    for (const path of config?.chainPaths || []) {
+      add(path.landingNodeId, `链路 ${path.pathId} 落地`);
+      for (const id of path.frontNodeIds || []) add(id, `链路 ${path.pathId} 前置`);
+    }
+    return refs;
+  }
+  function compareSnapshots(previous, current, config, archive = []) {
+    const oldNodes = new Map((previous?.nodes || []).map(node => [node.nodeId, node]));
+    const nodes = new Map((current?.nodes || []).map(node => [node.nodeId, node]));
+    const oldStates = new Map((previous?.sourceStates || []).map(state => [state.sourceId, state]));
+    const states = new Map((current?.sourceStates || []).map(state => [state.sourceId, state]));
+    const archived = new Map(archive.map(item => [item.nodeId, item]));
+    const renamed = [];
+    for (const [id, node] of nodes) {
+      const old = oldNodes.get(id);
+      if (old && old.displayName !== node.displayName) renamed.push({ nodeId: id, sourceId: node.sourceId, from: old.displayName, to: node.displayName });
+    }
+    const added = [...nodes.values()].filter(node => !oldNodes.has(node.nodeId));
+    const refs = collectSpecialReferences(config), orphans = [];
+    for (const [id, kinds] of refs) {
+      if (nodes.has(id)) continue;
+      const old = oldNodes.get(id) || archived.get(id) || {};
+      const sourceId = old.sourceId || null;
+      const state = sourceId ? states.get(sourceId) : null;
+      const previousState = sourceId ? oldStates.get(sourceId) : null;
+      let status, hold = false;
+      if (state && ["temporaryFailure", "firstFailure"].includes(state.status)) { status = "来源获取失败；暂不判定节点消失"; hold = true; }
+      else if (state?.status === "removed") status = "来源已主动移除；特殊规则仍保留";
+      else if (state && ["success", "emptySuccess"].includes(state.status)) status = "来源刷新成功后特殊节点仍缺失，需要人工处理";
+      else if (previousState && ["temporaryFailure", "firstFailure"].includes(previousState.status)) { status = "最近来源状态为失败；暂不判定节点消失"; hold = true; }
+      else { status = "当前来源状态不足；暂不自动删除特殊规则"; hold = true; }
+      const sameNameCandidate = old.displayName ? added.find(node => node.sourceId === sourceId && node.displayName === old.displayName) : null;
+      orphans.push({ nodeId: id, sourceId, displayName: old.displayName || id, region: old.region || "Unknown", kinds: [...kinds], status, hold, sameNameCandidate: sameNameCandidate?.nodeId || null });
+    }
+    return { added, renamed, orphans };
+  }
+  function archiveSpecialReferences(previous, current, config, archive = [], archivedAt = new Date().toISOString()) {
+    const refs = collectSpecialReferences(config);
+    const currentIds = new Set((current?.nodes || []).map(node => node.nodeId));
+    const archived = new Map((archive || []).filter(item => item?.nodeId).map(item => [item.nodeId, item]));
+    for (const node of previous?.nodes || []) {
+      const kinds = refs.get(node.nodeId);
+      if (!kinds || currentIds.has(node.nodeId)) continue;
+      const old = archived.get(node.nodeId) || {};
+      archived.set(node.nodeId, {
+        nodeId: node.nodeId, sourceId: node.sourceId,
+        displayName: node.displayName || old.displayName || node.nodeId,
+        region: node.region || old.region || "Unknown",
+        kinds: [...kinds].sort(), archivedAt: old.archivedAt || archivedAt,
+      });
+    }
+    return [...archived.values()].sort((a, b) => a.nodeId.localeCompare(b.nodeId));
+  }
+  function restoreManagedRules(config, { nodeIds = [], sourceId = null } = {}) {
+    const result = clone(config), ids = new Set(nodeIds);
+    result.rules = result.rules.filter(rule => {
+      if (!rule.id.startsWith("p5-ui-") || !(rule.groups || []).some(group => businessGroups.includes(group))) return true;
+      if (sourceId && ["source", "condition"].includes(rule.scope) && rule.selector?.sourceIds?.includes(sourceId)) return false;
+      if (rule.scope === "exact" && rule.selector?.nodeIds?.some(id => ids.has(id))) return false;
+      return true;
+    });
+    return result;
+  }
+  function rebindSettings(config, oldId, newId, categories) {
+    const result = clone(config), selected = new Set(categories);
+    if (selected.has("rules")) for (const rule of result.rules || []) if (rule.scope === "exact" && rule.selector?.nodeIds?.includes(oldId)) rule.selector.nodeIds = rule.selector.nodeIds.map(id => id === oldId ? newId : id);
+    if (selected.has("override") && result.nodeOverrides?.[oldId]) { result.nodeOverrides[newId] = { ...(result.nodeOverrides[newId] || {}), ...result.nodeOverrides[oldId] }; delete result.nodeOverrides[oldId]; }
+    if (selected.has("front")) { const has = (result.frontNodes || []).some(item => item.nodeId === oldId); result.frontNodes = (result.frontNodes || []).filter(item => item.nodeId !== oldId); if (has && !result.frontNodes.some(item => item.nodeId === newId)) result.frontNodes.push({ nodeId: newId }); }
+    if (selected.has("landing")) for (const role of result.chainLandings || []) if (role.nodeId === oldId) role.nodeId = newId;
+    if (selected.has("chainRefs")) for (const path of result.chainPaths || []) { if (path.landingNodeId === oldId) path.landingNodeId = newId; path.frontNodeIds = [...new Set(path.frontNodeIds.map(id => id === oldId ? newId : id))]; }
+    return result;
+  }
+  return { collectSpecialReferences, compareSnapshots, archiveSpecialReferences, restoreManagedRules, rebindSettings };
+});
+
+  (() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const engine = globalThis.createP3GroupEngine();
+  const groups = engine.businessGroups;
+  const specialGroups = [...groups, "Front"];
+  const manifestKeys = new Set(["schemaVersion", "generatedAt", "sourceCount", "nodeCount", "sourceStates", "nodes"]);
+  const nodeKeys = new Set(["nodeId", "sourceId", "sourceName", "displayName", "originalName", "region", "declaredRegion", "measuredRegion", "multiplier", "attributes", "quality", "networkIdentity", "availability", "latencyMs", "testedAt", "protected"]);
+  const sourceKeys = new Set(["sourceId", "sourceName", "status", "lastAttemptAt", "lastValidAt", "lastRemoteSuccessAt", "lastSuccessAt", "cacheState", "freshness", "lastGoodUsed", "identityReviewRequired", "identityReviewPending", "identityFingerprint", "identityCandidates", "identityCandidateDetails", "cacheValueChanged", "lastErrorCategory", "nodeCount"]);
+  const secretKey = /server|host|address|port|password|uuid|cipher|secret|token|url|username|credential|privatekey|publickey/i;
+  let manifest = null, previousManifest = null, config = null, originalConfig = null, artifact = null;
+  let selected = new Set(), undoConfig = null, online = false, serverHash = null, serverStatus = null;
+  let generation = null, specialArchive = [], dragged = null, chainEditingId = null, chainFrontDraft = [], excludedSourceIds = new Set(), discoverySources = [];
+  const fixtureA2 = {
+  "schemaVersion": "p3-a2/v1",
+  "generatedAt": "2026-12-05T00:00:00.000Z",
+  "sourceCount": 4,
+  "nodeCount": 6,
+  "sourceStates": [
+    { "sourceId": "mock-airport-a", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 2 },
+    { "sourceId": "mock-airport-b", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 2 },
+    { "sourceId": "mock-front", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 1 },
+    { "sourceId": "mock-home", "status": "success", "lastSuccessAt": "2026-12-05T00:00:00.000Z", "nodeCount": 1 }
+  ],
+  "nodes": [
+    { "nodeId": "nd_11111111111111111111111111111111", "sourceId": "mock-airport-a", "displayName": "Mock US Bulk 0.5x", "region": "US", "multiplier": "0.5x", "attributes": ["Bulk"], "quality": "Normal", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_22222222222222222222222222222222", "sourceId": "mock-airport-a", "displayName": "Mock JP Unrated", "region": "JP", "multiplier": "1x", "attributes": [], "quality": "UNTESTED", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_33333333333333333333333333333333", "sourceId": "mock-airport-b", "displayName": "Mock JP Normal", "region": "JP", "multiplier": "2x", "attributes": [], "quality": "Normal", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_44444444444444444444444444444444", "sourceId": "mock-front", "displayName": "Mock Front CN2", "region": "US", "multiplier": "1x", "attributes": ["CN2"], "quality": "Normal", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_55555555555555555555555555555555", "sourceId": "mock-home", "displayName": "Mock Chain Landing", "region": "Unknown", "multiplier": "1x", "attributes": [], "quality": "UNTESTED", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null },
+    { "nodeId": "nd_66666666666666666666666666666666", "sourceId": "mock-airport-b", "displayName": "Mock Risk Blocked", "region": "US", "multiplier": "1x", "attributes": [], "quality": "Risk", "networkIdentity": "UNTESTED", "availability": "UNTESTED", "latencyMs": null, "testedAt": null }
+  ]
+};
+  const fixtureConfig = "/* P3_GROUP_CONFIG_BEGIN */\nconst P3_GROUP_CONFIG = Object.freeze(\n{\n  \"chainLandings\": [],\n  \"chainPaths\": [],\n  \"crossBusinessFallbacks\": {\n    \"AI\": [\n      \"Proxy\"\n    ],\n    \"Apple\": [\n      \"Proxy\"\n    ],\n    \"Crypto\": [\n      \"Proxy\"\n    ],\n    \"Dev\": [\n      \"Proxy\"\n    ],\n    \"Games\": [\n      \"Proxy\"\n    ],\n    \"Google\": [\n      \"Proxy\"\n    ],\n    \"Microsoft\": [\n      \"Proxy\"\n    ],\n    \"PayPal\": [\n      \"Proxy\"\n    ],\n    \"SIM Service\": [\n      \"Proxy\"\n    ],\n    \"Social\": [\n      \"Proxy\"\n    ],\n    \"Streaming\": [\n      \"Proxy\"\n    ],\n    \"YouTube\": [\n      \"Proxy\"\n    ]\n  },\n  \"frontNodes\": [],\n  \"frontSourceIds\": [],\n  \"groups\": [\n    \"Proxy\",\n    \"AI\",\n    \"Dev\",\n    \"Social\",\n    \"YouTube\",\n    \"Streaming\",\n    \"Google\",\n    \"Microsoft\",\n    \"Crypto\",\n    \"PayPal\",\n    \"Games\",\n    \"Apple\",\n    \"SIM Service\",\n    \"Front\",\n    \"Chain\"\n  ],\n  \"maxStaleSourceMs\": 86400000,\n  \"nodeOverrides\": {},\n  \"ordering\": {\n    \"region\": [\n      \"US\",\n      \"JP\",\n      \"TW\",\n      \"SG\",\n      \"HK\",\n      \"KR\",\n      \"CA\",\n      \"AU\",\n      \"UK\",\n      \"EU\",\n      \"Unknown\"\n    ],\n    \"source\": [\n      \"mock-airport-a\",\n      \"mock-airport-b\",\n      \"mock-front\",\n      \"mock-home\"\n    ]\n  },\n  \"revision\": \"p4-ui-demo\",\n  \"rules\": [\n    {\n      \"groups\": [\n        \"Proxy\"\n      ],\n      \"id\": \"default-proxy\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Dev\"\n      ],\n      \"id\": \"default-dev\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ],\n        \"region\": [\n          \"US\",\n          \"JP\",\n          \"TW\",\n          \"SG\",\n          \"HK\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Social\"\n      ],\n      \"id\": \"default-social\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ],\n        \"region\": [\n          \"US\",\n          \"SG\",\n          \"TW\",\n          \"HK\",\n          \"JP\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Streaming\"\n      ],\n      \"id\": \"default-streaming\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ],\n        \"region\": [\n          \"SG\",\n          \"TW\",\n          \"HK\",\n          \"JP\",\n          \"US\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Google\"\n      ],\n      \"id\": \"default-google\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ],\n        \"region\": [\n          \"US\",\n          \"JP\",\n          \"TW\",\n          \"SG\",\n          \"HK\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Microsoft\"\n      ],\n      \"id\": \"default-microsoft\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ],\n        \"region\": [\n          \"US\",\n          \"JP\",\n          \"TW\",\n          \"SG\",\n          \"HK\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Games\"\n      ],\n      \"id\": \"default-games\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ],\n        \"region\": [\n          \"HK\",\n          \"TW\",\n          \"JP\",\n          \"SG\",\n          \"US\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Apple\"\n      ],\n      \"id\": \"default-apple\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\",\n          \"UNTESTED\"\n        ],\n        \"region\": [\n          \"US\",\n          \"JP\",\n          \"TW\",\n          \"SG\",\n          \"HK\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"AI\"\n      ],\n      \"id\": \"default-ai-sensitive\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\"\n        ],\n        \"region\": [\n          \"US\",\n          \"JP\",\n          \"TW\",\n          \"SG\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"AI\"\n      ],\n      \"id\": \"default-ai-egress\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesAny\": [\n          \"Egress\"\n        ],\n        \"region\": [\n          \"US\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"SIM Service\"\n      ],\n      \"id\": \"default-sim-us\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\",\n          \"Unrated\"\n        ],\n        \"region\": [\n          \"US\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"Crypto\"\n      ],\n      \"id\": \"default-crypto\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\"\n        ],\n        \"region\": [\n          \"SG\",\n          \"TW\",\n          \"JP\",\n          \"HK\",\n          \"US\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"PayPal\"\n      ],\n      \"id\": \"default-paypal\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\"\n        ],\n        \"region\": [\n          \"US\",\n          \"CA\",\n          \"SG\",\n          \"JP\"\n        ]\n      }\n    },\n    {\n      \"groups\": [\n        \"YouTube\"\n      ],\n      \"id\": \"default-youtube-bulk\",\n      \"op\": \"default\",\n      \"scope\": \"default\",\n      \"selector\": {\n        \"attributesAll\": [\n          \"Bulk\"\n        ],\n        \"attributesNone\": [\n          \"Egress\"\n        ],\n        \"quality\": [\n          \"Trust\",\n          \"Normal\"\n        ]\n      }\n    }\n  ],\n  \"schemaVersion\": \"p3-group-config/v1\",\n  \"sourceOverrides\": {}\n}\n);\nexport default P3_GROUP_CONFIG;\n/* P3_GROUP_CONFIG_END */\n";
+
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function setBanner(text, mood = "info") { const e = $("banner"); e.textContent = text; e.className = `banner ${mood}`; }
+  function configText(value = config) {
+    if (!value) return "";
+    return `/* P3_GROUP_CONFIG_BEGIN */\nconst P3_GROUP_CONFIG = Object.freeze(\n${JSON.stringify(sortKeys(value), null, 2)}\n);\nexport default P3_GROUP_CONFIG;\n/* P3_GROUP_CONFIG_END */\n`;
+  }
+  function sortKeys(value) {
+    if (Array.isArray(value)) return value.map(sortKeys);
+    if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortKeys(value[key])]));
+    return value;
+  }
+  function parseConfigText(text) {
+    const match = String(text).match(/^\/\* P3_GROUP_CONFIG_BEGIN \*\/\s*const P3_GROUP_CONFIG = Object\.freeze\(\s*([\s\S]*?)\s*\);\s*export default P3_GROUP_CONFIG;\s*\/\* P3_GROUP_CONFIG_END \*\/\s*$/);
+    if (!match) throw new Error("配置格式不正确：需要 Sub-Store 标记格式");
+    let result;
+    try { result = JSON.parse(match[1]); } catch { throw new Error("配置内容不是合法 JSON"); }
+    const errors = engine.validateConfig(result);
+    if (errors.length) throw new Error(`配置校验失败：${errors.slice(0, 4).join("；")}`);
+    return result;
+  }
+  function parseManifest(value) {
+    if (!value || value.schemaVersion !== "p3-a2/v1" || !Array.isArray(value.nodes) || !Array.isArray(value.sourceStates)) throw new Error("A2 版本或结构不受支持");
+    if (Object.keys(value).some(key => !manifestKeys.has(key))) throw new Error("A2 含有未知字段");
+    for (const state of value.sourceStates) {
+      if (!state || Object.keys(state).some(key => !sourceKeys.has(key)) || typeof state.sourceId !== "string") throw new Error("A2 来源状态字段无效");
+      if (state.identityCandidateDetails != null && (!Array.isArray(state.identityCandidateDetails) || state.identityCandidateDetails.some(item => !item || typeof item.sourceId !== "string" || typeof item.sourceName !== "string" || !Number.isInteger(item.nodeCount) || item.nodeCount < 0))) throw new Error("A2 来源身份候选无效");
+    }
+    for (const node of value.nodes) {
+      if (!node || Object.keys(node).some(key => !nodeKeys.has(key)) || typeof node.nodeId !== "string" || typeof node.sourceId !== "string") throw new Error("A2 节点字段无效");
+      if (node.protected != null && typeof node.protected !== "boolean") throw new Error("A2 受保护标记无效");
+      if (Object.keys(node).some(key => secretKey.test(key))) throw new Error("A2 含有连接或凭据字段");
+      if (node.attributes != null && !Array.isArray(node.attributes)) throw new Error("A2 属性格式无效");
+      if (node.sourceName != null && (typeof node.sourceName !== "string" || /https?:\/\/|\b(token|password|secret|uuid|key)\s*[:=]/i.test(node.sourceName))) throw new Error("A2 来源显示名含有不安全内容");
+      if (node.originalName != null && (typeof node.originalName !== "string" || node.originalName.length > 240)) throw new Error("A2 私有原始名称格式无效");
+    }
+    return value;
+  }
+  function noteMutation(previousValue) {
+    if (!config) return;
+    undoConfig = clone(previousValue || config);
+    config.revision = `p5-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}`;
+    refresh();
+  }
+  function dirty() { return !!(config && originalConfig && engine.stable(config) !== engine.stable(originalConfig)); }
+  function unique(values) { return [...new Set(values.filter(Boolean))]; }
+  function currentNodeMap() { return new Map((manifest?.nodes || []).map(node => [node.nodeId, node])); }
+  function currentSourceStates() { return new Map((manifest?.sourceStates || []).map(state => [state.sourceId, state])); }
+  function getNodeIdsBySource(sourceId) { return (manifest?.nodes || []).filter(node => node.sourceId === sourceId).map(node => node.nodeId); }
+  function currentSelectedNodes() { const map = currentNodeMap(); return [...selected].map(id => map.get(id)).filter(Boolean); }
+  function allSpecialReferences(value = config) {
+    return value ? P5Logic.collectSpecialReferences(value) : new Map();
+  }
+  function orphanDetails() {
+    if (!config || !manifest) return [];
+    return P5Logic.compareSnapshots(previousManifest, manifest, config, specialArchive).orphans;
+  }
+  function populateSourceFilters() {
+    const sourceIds = unique((manifest?.sourceStates || []).map(x => x.sourceId).concat((manifest?.nodes || []).map(x => x.sourceId))).sort();
+    const regions = unique((manifest?.nodes || []).map(x => x.region || "Unknown")).sort();
+    const qualities = unique((manifest?.nodes || []).map(x => x.quality || "UNTESTED")).sort();
+    const attrs = unique((manifest?.nodes || []).flatMap(x => x.attributes || [])).sort();
+    const fill = (id, values, first) => { const e = $(id), old = e.value; e.innerHTML = ""; const option = document.createElement("option"); option.value = ""; option.textContent = first; e.append(option); for (const v of values) { const o = document.createElement("option"); o.value = v; o.textContent = v; e.append(o); } if (values.includes(old)) e.value = old; };
+    fill("sourceFilter", sourceIds, "全部来源"); fill("ruleSource", sourceIds, "选择来源"); fill("regionFilter", regions, "全部地区"); fill("ruleRegion", regions, "不限"); fill("qualityFilter", qualities, "全部质量"); fill("attributeFilter", attrs, "全部属性"); fill("ruleAttribute", attrs, "不限");
+  }
+  function effectiveGroups() {
+    if (!manifest || !config) return null;
+    const built = engine.buildArtifact(manifest, config, { nowMs: Date.now() });
+    if (!built.ok) throw new Error(built.errors.join("; "));
+    artifact = built.artifact;
+    return artifact;
+  }
+  function filteredManifestNodes() {
+    const search = $("searchInput").value.trim().toLocaleLowerCase();
+    return (manifest?.nodes || []).filter(node => {
+      const quality = node.quality || "UNTESTED";
+      return (!search || `${node.displayName} ${node.originalName || ""} ${node.sourceName || ""} ${node.sourceId}`.toLocaleLowerCase().includes(search))
+        && (!$("sourceFilter").value || node.sourceId === $("sourceFilter").value)
+        && (!$("regionFilter").value || (node.region || "Unknown") === $("regionFilter").value)
+        && (!$("qualityFilter").value || quality === $("qualityFilter").value)
+        && (!$("attributeFilter").value || (node.attributes || []).includes($("attributeFilter").value));
+    });
+  }
+  function makeChip(text, type = "") { const span = document.createElement("span"); span.className = `chip ${type}`; span.textContent = text; return span; }
+  function renderNodes() {
+    const host = $("sourceList"); host.replaceChildren();
+    if (!manifest) { host.innerHTML = '<div class="empty-state">载入 A2 后显示节点</div>'; return; }
+    const visible = filteredManifestNodes();
+    const byId = new Map((artifact?.nodes || []).map(node => [node.nodeId, node]));
+    const sourceStatesById = new Map((manifest?.sourceStates || []).map(state => [state.sourceId, state]));
+    const sourceList = unique([...(manifest?.sourceStates || []).map(state => state.sourceId), ...visible.map(node => node.sourceId), ...discoverySources.map(source => source.sourceId)]);
+    if (!sourceList.length) { host.innerHTML = '<div class="empty-state">没有符合筛选条件的节点</div>'; return; }
+    for (const sourceId of sourceList) {
+      const rows = visible.filter(node => node.sourceId === sourceId);
+      const sourcePreview = discoverySources.find(source => source.sourceId === sourceId);
+      const sourceState = sourceStatesById.get(sourceId) || sourcePreview;
+      const sourceName = rows.find(node => node.sourceName)?.sourceName || sourceState?.sourceName || sourceId;
+      const head = document.createElement("div"); head.className = "source-heading"; head.draggable = rows.length > 0;
+      head.innerHTML = `<span>▾</span><span class="source-title"></span><span class="source-meta"></span><span class="count"></span>`;
+      head.children[1].textContent = sourceName; head.children[3].textContent = `${rows.length} 个`;
+      const attempted = sourceState?.lastAttemptAt ? new Date(sourceState.lastAttemptAt).toLocaleString() : "未刷新";
+      const valid = sourceState?.lastValidAt ? new Date(sourceState.lastValidAt).toLocaleString() : "无有效快照";
+      const cacheStateLabel = ({ "direct-no-cache-request": "本次直接请求", "native-cache-updated": "原生乐观缓存已更新；远程确认未知", "native-cache-unchanged": "原生乐观缓存返回；远程确认未知", "native-cache-missing": "原生缓存未命中；远程确认未知" })[sourceState?.cacheState] || "";
+      const freshness = sourceState?.freshness === "remote-confirmed" ? "远程确认" : sourceState?.freshness === "unknown" ? "远程状态未知" : "";
+      head.children[2].textContent = `${sourceState?.status || (sourcePreview ? "待同步" : "无状态")} · 尝试 ${attempted} · 有效 ${valid}${cacheStateLabel ? ` · ${cacheStateLabel}` : freshness ? ` · ${freshness}` : ""}${sourceState?.identityReviewRequired ? " · 来源身份待确认" : ""}`;
+      if (online) {
+        if (sourceState?.identityReviewRequired && sourceState.identityCandidates?.length && sourceState.identityFingerprint) {
+          const candidateSelect = document.createElement("select"); candidateSelect.className = "identity-candidate-select";
+          const prompt = document.createElement("option"); prompt.value = ""; prompt.textContent = "选择旧来源映射"; candidateSelect.append(prompt);
+          for (const candidate of sourceState.identityCandidateDetails || sourceState.identityCandidates.map(id => ({ sourceId: id, sourceName: "历史来源", nodeCount: 0 }))) {
+            const option = document.createElement("option"); option.value = candidate.sourceId;
+            option.textContent = `${candidate.sourceName || "历史来源"} · ${candidate.nodeCount} 节点 · ${candidate.sourceId.slice(-8)}`; candidateSelect.append(option);
+          }
+          const confirmButton = document.createElement("button"); confirmButton.type = "button"; confirmButton.className = "text-button"; confirmButton.textContent = "确认映射并仅刷新";
+          confirmButton.disabled = excludedSourceIds.has(sourceId) || sourceState?.status === "excluded";
+          confirmButton.addEventListener("click", ev => { ev.stopPropagation(); confirmSourceIdentity(sourceId, sourceName, sourceState.identityFingerprint, candidateSelect.value); });
+          head.append(candidateSelect, confirmButton);
+        } else {
+          const refreshButton = document.createElement("button"); refreshButton.type = "button"; refreshButton.className = "text-button";
+          refreshButton.textContent = "仅刷新此来源"; refreshButton.disabled = excludedSourceIds.has(sourceId) || sourceState?.status === "excluded" || sourceState?.excluded === true;
+          refreshButton.addEventListener("click", ev => { ev.stopPropagation(); refreshOneSource(sourceId, sourceName); }); head.append(refreshButton);
+        }
+        const excludeButton = document.createElement("button"); excludeButton.type = "button"; excludeButton.className = "text-button";
+        excludeButton.textContent = excludedSourceIds.has(sourceId) || sourceState?.status === "excluded" ? "重新纳入" : "排除此来源";
+        excludeButton.addEventListener("click", ev => { ev.stopPropagation(); toggleSourceExclusion(sourceId); }); head.append(excludeButton);
+      }
+      if (rows.length) head.addEventListener("dragstart", ev => { dragged = { kind: "source", sourceId }; ev.dataTransfer.setData("text/plain", `source:${sourceId}`); });
+      host.append(head);
+      for (const node of rows) {
+        const normalized = byId.get(node.nodeId); const row = document.createElement("div"); row.className = `node-row ${selected.has(node.nodeId) ? "selected" : ""}`; row.draggable = true;
+        const check = document.createElement("input"); check.type = "checkbox"; check.checked = selected.has(node.nodeId); check.setAttribute("aria-label", `选择 ${node.displayName}`);
+        check.addEventListener("change", () => { check.checked ? selected.add(node.nodeId) : selected.delete(node.nodeId); render(); });
+        const content = document.createElement("div"); const name = document.createElement("div"); name.className = "node-name"; name.textContent = engine.formatDisplayName(normalized || node, { name: node.displayName }, config?.naming || { mode: "detailed" });
+        const meta = document.createElement("div"); meta.className = "node-meta"; meta.textContent = `${node.region || "Unknown"} · ${node.multiplier || "倍率未标注"} · ${node.quality || "UNTESTED"}`;
+        const chips = document.createElement("div"); chips.className = "chips";
+        for (const group of normalized?.groups || []) if (group !== "Chain") chips.append(makeChip(group, group === "Front" ? "blue" : ""));
+        for (const attr of node.attributes || []) chips.append(makeChip(attr));
+        if (normalized?.probePolicy === "never") chips.append(makeChip("免测", "amber"));
+        content.append(name, meta, chips); row.append(check, content);
+        row.addEventListener("click", ev => { if (ev.target === check) return; selected.has(node.nodeId) ? selected.delete(node.nodeId) : selected.add(node.nodeId); render(); });
+        row.addEventListener("dragstart", ev => { const ids = selected.has(node.nodeId) ? [...selected] : [node.nodeId]; dragged = { kind: "nodes", nodeIds: ids }; ev.dataTransfer.setData("text/plain", `nodes:${ids.join(",")}`); });
+        host.append(row);
+      }
+    }
+  }
+  function renderGroupCards() {
+    const host = $("groupCards"); host.replaceChildren();
+    const counts = artifact ? Object.fromEntries(Object.entries(artifact.groups).map(([g, list]) => [g, { nodes: list.filter(item => item.type === "node").length, chains: list.filter(item => item.type === "chain").length }])) : {};
+    for (const group of groups) {
+      const card = document.createElement("div"); card.className = "group-card"; card.dataset.drop = group;
+      card.innerHTML = "<strong></strong><span></span>"; card.firstChild.textContent = group; card.lastChild.textContent = `${counts[group]?.nodes || 0} 节点${counts[group]?.chains ? ` + ${counts[group].chains} Chain` : ""}`;
+      card.addEventListener("dragover", ev => { ev.preventDefault(); card.classList.add("drop-target"); }); card.addEventListener("dragleave", () => card.classList.remove("drop-target"));
+      card.addEventListener("drop", ev => { ev.preventDefault(); card.classList.remove("drop-target"); handleDrop(group, ev); }); host.append(card);
+    }
+    const front = document.createElement("div"); front.className = "group-card special"; front.dataset.drop = "Front"; front.innerHTML = "<strong>Front</strong><span></span>";
+    front.lastChild.textContent = `${counts.Front?.nodes || 0} 节点`;
+    front.addEventListener("dragover", ev => { ev.preventDefault(); front.classList.add("drop-target"); }); front.addEventListener("dragleave", () => front.classList.remove("drop-target")); front.addEventListener("drop", ev => { ev.preventDefault(); front.classList.remove("drop-target"); handleDrop("Front", ev); }); host.append(front);
+    const chain = document.createElement("div"); chain.className = "group-card special chain-card";
+    const chainTitle = document.createElement("strong"), chainCount = document.createElement("span"), chainButton = document.createElement("button");
+    chainTitle.textContent = "Chain 路径"; chainCount.textContent = `${(config?.chainPaths || []).length} 条`;
+    chainButton.type = "button"; chainButton.className = "button small"; chainButton.textContent = "管理"; chainButton.addEventListener("click", () => openChainManager());
+    chain.append(chainTitle, chainCount, chainButton); host.append(chain);
+  }
+  function renderSummary() {
+    const host = $("groupSummary"); host.replaceChildren();
+    for (const group of [...groups, "Front", "Chain"]) { const row = document.createElement("div"); row.className = "summary-row"; const label = document.createElement("span"), count = document.createElement("strong"); const members = artifact?.groups[group] || []; label.textContent = group; count.textContent = group === "Chain" ? `${members.length} 条` : `${members.filter(item => item.type === "node").length} 节点${members.filter(item => item.type === "chain").length ? ` + ${members.filter(item => item.type === "chain").length} Chain` : ""}`; row.append(label, count); host.append(row); }
+    const multi = artifact?.nodes.filter(node => node.groups.filter(group => groups.includes(group)).length > 1).length || 0;
+    $("multiCount").textContent = `${multi} 个节点多用途`;
+  }
+  function renderRules() {
+    const host = $("rulePreview"); host.replaceChildren();
+    const rules = config?.rules || []; $("ruleCount").textContent = `${rules.length} 条规则`;
+    for (const rule of rules.slice(-18).reverse()) { const row = document.createElement("div"); row.className = "rule-row"; const title = document.createElement("strong"); title.textContent = `${rule.op} · ${rule.groups.join("、")}`; const desc = document.createElement("span"); const scope = rule.scope === "exact" ? "精确节点" : rule.scope === "source" ? "来源动态" : rule.scope === "condition" ? "条件动态" : "默认"; desc.textContent = `${scope} · ${Object.values(rule.selector || {}).flat().join(" / ")}`; const id = document.createElement("small"); id.textContent = rule.id.slice(0, 17); row.append(title, desc, id); host.append(row); }
+    if (!rules.length) host.innerHTML = '<div class="empty-state">没有自定义用途规则</div>';
+  }
+  function renderWarnings() {
+    const host = $("sourceWarnings"); host.replaceChildren();
+    const states = manifest?.sourceStates || [];
+    for (const state of states) if (["temporaryFailure", "firstFailure", "emptyUnconfirmed", "firstEmptyUnconfirmed", "removed"].includes(state.status) || state.identityReviewRequired) { const box = document.createElement("div"); box.className = `notice ${state.status === "removed" ? "error" : ""}`; const title = document.createElement("strong"); title.textContent = state.sourceId; const msg = document.createElement("span"); msg.textContent = state.identityReviewRequired ? "订阅身份发生变化，未自动继承来源规则或特殊权限；确认映射前，旧来源继续保留且新身份不进入运行组。" : state.status === "temporaryFailure" ? "来源获取失败；继续使用最近有效快照，不按数据年龄自动淘汰。" : state.status === "emptyUnconfirmed" || state.status === "firstEmptyUnconfirmed" ? "来源返回空结果但无法确认是真实空订阅；保留最近有效节点。" : state.status === "firstFailure" ? "来源首次获取失败；不创建节点，也不推断为用户删除。" : "来源已从 Sub-Store 移除；相关特殊规则仍保留。"; box.append(title, msg); host.append(box); }
+    if (!host.childElementCount) host.innerHTML = '<div class="notice good">当前没有来源失败或主动移除状态。</div>';
+    const orphanHost = $("orphanList"); orphanHost.replaceChildren();
+    const details = orphanDetails();
+    if (!details.length) { orphanHost.innerHTML = '<div class="notice good">没有未匹配的精确特殊节点规则。</div>'; return; }
+    for (const item of details) {
+      const box = document.createElement("div"); box.className = `notice ${item.hold ? "" : "error"}`; const title = document.createElement("strong"); title.textContent = item.displayName;
+      const meta = document.createElement("span"); meta.textContent = `${item.status} · ${item.sourceId || "来源未知"} · ${item.kinds.join("、")}`; box.append(title, meta);
+      if (!item.hold && manifest.nodes.length) { const button = document.createElement("button"); button.className = "button small"; button.textContent = "人工重新绑定"; button.addEventListener("click", () => openRebind(item)); box.append(button); }
+      host.append(box);
+    }
+  }
+  function render() {
+    try { effectiveGroups(); } catch (error) { artifact = null; setBanner(`规则无法运行：${error.message}`, "error"); }
+    renderNodes(); renderGroupCards(); renderSummary(); renderRules(); renderWarnings(); renderSourceFiltersIfNeeded(); renderNamingControls();
+    $("metricNodes").textContent = manifest ? String(manifest.nodes.length) : "—";
+    $("metricSources").textContent = manifest ? String(unique(manifest.sourceStates.map(s => s.sourceId).concat(manifest.nodes.map(n => n.sourceId))).length) : "—";
+    $("metricAlerts").textContent = String(orphanDetails().length + (manifest?.sourceStates || []).filter(s => ["temporaryFailure", "firstFailure", "emptyUnconfirmed", "firstEmptyUnconfirmed", "removed"].includes(s.status) || s.identityReviewRequired).length);
+    $("metricDirty").textContent = dirty() ? "是" : "否";
+    $("selectionCount").textContent = `已选 ${selected.size} 个`;
+    $("revisionLabel").textContent = config ? `规则 ${config.revision}` : "配置未载入";
+    $("snapshotLabel").textContent = manifest ? `节点清单 ${manifest.generatedAt || "时间未标记"}` : "尚未载入节点库";
+    $("saveButton").disabled = !config || !online || !dirty(); $("exportButton").disabled = !config;
+    $("undoButton").disabled = !undoConfig; $("assignButton").disabled = selected.size === 0;
+    for (const id of ["savePropertiesButton", "clearPropertiesButton", "frontToggleButton"]) $(id).disabled = selected.size === 0 || !config;
+    $("saveFrontRolesButton").disabled = !config || ($("frontRoleScope").value === "exact" ? selected.size === 0 : !$("ruleSource").value);
+    $("connectButton").textContent = online ? "已连接私有服务器" : "连接私有服务器";
+    for (const id of ["generateButton", "refreshButton", "ipqButton"]) $(id).classList.toggle("hidden", !online);
+    $("groupSelect").innerHTML = [...groups, "Front"].map(group => `<option>${group}</option>`).join("");
+    const onlyHost = $("onlyGroups"), selectedOnly = new Set([...onlyHost.querySelectorAll("input:checked")].map(item => item.value));
+    onlyHost.replaceChildren();
+    for (const group of groups) { const label = document.createElement("label"), input = document.createElement("input"); input.type = "checkbox"; input.value = group; input.checked = selectedOnly.has(group); label.append(input, document.createTextNode(group)); onlyHost.append(label); }
+    onlyHost.classList.toggle("hidden", $("operationSelect").value !== "only");
+    if ($("frontRoleScope").value === "source" && $("ruleSource").value) {
+      const sourceRoles = new Set((config.frontRoleRules || []).filter(rule => rule.scope === "source" && rule.sourceId === $("ruleSource").value).map(rule => rule.role));
+      $("frontRoleMine").checked = sourceRoles.has("Mine"); $("frontRoleCos").checked = sourceRoles.has("COS");
+    } else {
+      const selectedRoles = [...selected].map(id => artifact?.nodes.find(node => node.nodeId === id)?.frontRoles || []);
+      $("frontRoleMine").checked = selectedRoles.length > 0 && selectedRoles.every(roles => roles.includes("Mine"));
+      $("frontRoleCos").checked = selectedRoles.length > 0 && selectedRoles.every(roles => roles.includes("COS"));
+    }
+    $("configText").value = config ? configText() : "";
+    if (online) $("modeBadge").textContent = "私有在线"; else $("modeBadge").textContent = "离线";
+    $("modeBadge").className = `badge ${online ? "good" : "neutral"}`;
+    if (serverStatus) {
+      const state = $("generationState"); state.className = `state-box ${serverStatus.generationStatus === "failed" ? "warn" : serverStatus.generationStatus === "pass" ? "good" : ""}`;
+      state.textContent = `保存版本 ${serverStatus.configRevision || "未保存"}；最近生成 ${serverStatus.generatedAt || "尚无记录"}；运行版本 ${serverStatus.runningConfigVersion || "未知"}${serverStatus.generationStatus === "failed" ? "；生成失败，仍保留 last-good 运行配置" : ""}`;
+    }
+    $("restoreConfigButton").classList.toggle("hidden", !online || !serverStatus?.hasLastGoodConfig || serverStatus?.generationStatus !== "failed");
+    if (manifest && config && !dirty()) setBanner(online ? "私有数据已载入；编辑后保存配置与生成是两个可区分状态。" : "离线模式可编辑并导出 group_config.js；本文件不含真实节点凭据。", "success");
+  }
+  const namingFields = [
+    ["region", "国家/地区"], ["source", "来源简称"], ["attributes", "线路与节点属性"],
+    ["quality", "质量标签"], ["networkIdentity", "网络身份"], ["multiplier", "流量倍率"],
+    ["originalName", "原始名称（仅私有生成阶段可用）"], ["nodeId", "短身份编号"],
+  ];
+  function renderNamingControls() {
+    if (!config) return;
+    const naming = config.naming || { mode: "detailed" };
+    $("namingMode").value = naming.mode || "detailed";
+    const host = $("namingFields"), fields = new Set(naming.fields || []); host.replaceChildren();
+    for (const [key, title] of namingFields) {
+      const label = document.createElement("label"), input = document.createElement("input");
+      input.type = "checkbox"; input.value = key; input.checked = fields.has(key); input.disabled = naming.mode !== "custom";
+      input.addEventListener("change", () => {
+        const before = clone(config), next = new Set(config.naming?.fields || []);
+        input.checked ? next.add(key) : next.delete(key);
+        config.naming = { mode: "custom", fields: namingFields.map(([field]) => field).filter(field => next.has(field)) };
+        if (!config.naming.fields.length) { config.naming = before.naming || { mode: "detailed" }; setBanner("自定义模式至少需要一个名称字段。", "warning"); render(); return; }
+        noteMutation(before);
+      });
+      label.append(input, document.createTextNode(title)); host.append(label);
+    }
+    const examples = (artifact?.nodes || []).slice(0, 3).map(node => engine.formatDisplayName(node, { name: manifest?.nodes.find(item => item.nodeId === node.nodeId)?.displayName || "" }, naming));
+    $("namingPreview").textContent = examples.length ? `名称预览：${examples.join(" · ")}${naming.mode === "custom" && naming.fields?.includes("originalName") ? " · 原始名称由私有生成器读取" : ""}` : "导入节点清单后显示预览。";
+  }
+  function commitNamingMode() {
+    if (!config) return;
+    const before = clone(config), mode = $("namingMode").value;
+    config.naming = mode === "custom" ? { mode, fields: config.naming?.fields?.length ? config.naming.fields : ["region", "source", "attributes", "quality", "nodeId"] } : { mode };
+    if (engine.stable(before) !== engine.stable(config)) noteMutation(before);
+  }
+  let filtersInitialized = false;
+  function renderSourceFiltersIfNeeded() { if (!manifest) return; if (!filtersInitialized) { populateSourceFilters(); filtersInitialized = true; } }
+  function refresh() { render(); }
+  function normalizeRevision() { config.revision = `p5-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}`; }
+  function pushRule(scope, op, selector, groupList, ids = null) {
+    if (!groupList.length) throw new Error("请至少选择一个用途");
+    const specs = scope === "exact" ? (ids || selector.nodeIds || []).map(nodeId => ({ scope: "exact", op, selector: { nodeIds: [nodeId] } })) : [{ scope, op, selector }];
+    for (const spec of specs) config.rules.push({ id: `p5-ui-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`, ...spec, groups: [...groupList] });
+  }
+  function dynamicSelector() {
+    const sourceId = $("ruleSource").value;
+    if (!sourceId) throw new Error("动态规则必须明确选择来源");
+    const selector = { sourceIds: [sourceId] };
+    if ($("ruleRegion").value) selector.region = [$("ruleRegion").value];
+    if ($("ruleQuality").value) selector.quality = [$("ruleQuality").value];
+    if ($("ruleAttribute").value) selector.attributesAny = [$("ruleAttribute").value];
+    const multiplier = $("ruleMultiplier").value;
+    if (multiplier) { const [op, n] = multiplier.split(":"); selector.multiplier = { [op]: Number(n) }; }
+    const keyword = $("ruleKeyword").value.trim(); if (keyword) selector[$("keywordSource").value === "originalName" ? "originalNameIncludes" : "displayNameIncludes"] = [keyword];
+    const hasCondition = Object.keys(selector).length > 1;
+    if ($("scopeSelect").value === "condition" && !hasCondition) throw new Error("条件级规则请至少指定地区、质量、属性、倍率或名称关键词");
+    return selector;
+  }
+  function applyAssignment({ scopeOverride = null, sourceOverride = null, nodeIds = null, opOverride = null } = {}) {
+    if (!config) return;
+    const before = clone(config);
+    const op = opOverride || $("operationSelect").value, group = $("groupSelect").value;
+    const selectedGroups = op === "only" ? [...$("onlyGroups").querySelectorAll("input:checked")].map(input => input.value) : [group];
+    const groupList = selectedGroups.length ? selectedGroups : [group];
+    const scope = scopeOverride || $("scopeSelect").value;
+    if (group === "Front") {
+      if (op === "only") throw new Error("Front 是独立资格；请用 Front 按钮管理，不用 only 覆盖业务组");
+      const ids = nodeIds || [...selected];
+      if (scope === "source" || scope === "condition") {
+        const selector = scope === "source" && sourceOverride ? { sourceIds: [sourceOverride] } : dynamicSelector();
+        const rule = { id: `p5-ui-${crypto.randomUUID()}`, scope, op, selector, groups: ["Front"] };
+        if (op === "add") config.rules.push(rule); else config.rules.push(rule);
+      } else {
+        if (op === "remove") pushRule("exact", "remove", {}, ["Front"], ids);
+        else { config.rules = config.rules.filter(rule => !(rule.id.startsWith("p5-ui-") && rule.scope === "exact" && rule.op === "remove" && rule.groups.includes("Front") && rule.selector.nodeIds.some(id => ids.includes(id)))); config.frontNodes ||= []; for (const id of ids) if (!config.frontNodes.some(item => item.nodeId === id)) config.frontNodes.push({ nodeId: id }); }
+      }
+    } else {
+      if (scope === "exact") pushRule("exact", op, {}, groupList, nodeIds || [...selected]);
+      else if (scope === "source") {
+        const sourceId = sourceOverride || $("ruleSource").value;
+        if (!sourceId) throw new Error("请选择动态规则来源");
+        pushRule("source", op, { sourceIds: [sourceId] }, groupList);
+      } else pushRule("condition", op, dynamicSelector(), groupList);
+    }
+    noteMutation(before);
+  }
+  function handleDrop(group, ev) {
+    const value = ev.dataTransfer.getData("text/plain");
+    try {
+      if (value.startsWith("source:")) { const sourceId = value.slice(7); if (group === "Front") $("groupSelect").value = "Front"; else $("groupSelect").value = group; applyAssignment({ scopeOverride: "source", sourceOverride: sourceId, opOverride: "add" }); }
+      else if (value.startsWith("nodes:")) { const ids = value.slice(6).split(",").filter(Boolean); $("groupSelect").value = group; applyAssignment({ scopeOverride: "exact", nodeIds: ids, opOverride: "add" }); }
+    } catch (error) { setBanner(error.message, "warning"); }
+  }
+  function chainNodeLabel(nodeId) {
+    const node = currentNodeMap().get(nodeId);
+    return node ? `${node.sourceId} · ${node.displayName || nodeId} (${nodeId.slice(-8)})` : `节点暂缺 (${nodeId.slice(-8)})`;
+  }
+  function fillChainFrontOrder() {
+    const host = $("chainFrontOrder"); host.replaceChildren();
+    for (const [index, nodeId] of chainFrontDraft.entries()) {
+      const item = document.createElement("li"), label = document.createElement("span"); label.textContent = `${index + 1}. ${chainNodeLabel(nodeId)}`; item.append(label);
+      for (const [text, delta] of [["↑", -1], ["↓", 1]]) {
+        const button = document.createElement("button"); button.type = "button"; button.className = "button small"; button.textContent = text; button.disabled = index + delta < 0 || index + delta >= chainFrontDraft.length;
+        button.addEventListener("click", () => { const next = index + delta; [chainFrontDraft[index], chainFrontDraft[next]] = [chainFrontDraft[next], chainFrontDraft[index]]; fillChainFrontOrder(); }); item.append(button);
+      }
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "button small"; remove.textContent = "移除"; remove.addEventListener("click", () => { chainFrontDraft = chainFrontDraft.filter((_, i) => i !== index); fillChainFrontOrder(); }); item.append(remove); host.append(item);
+    }
+    if (!chainFrontDraft.length) host.textContent = "尚未选择前置节点。";
+  }
+  function renderChainForm(path = null) {
+    chainEditingId = path?.pathId || null; chainFrontDraft = [...(path?.frontNodeIds || [])];
+    $("chainPathId").value = path?.pathId || `path-${Date.now().toString(36)}`;
+    const landingSelect = $("chainLandingSelect"); landingSelect.replaceChildren(new Option("选择落地节点", ""));
+    for (const node of manifest.nodes) landingSelect.append(new Option(chainNodeLabel(node.nodeId), node.nodeId));
+    if (path?.landingNodeId && !manifest.nodes.some(node => node.nodeId === path.landingNodeId)) landingSelect.append(new Option(chainNodeLabel(path.landingNodeId), path.landingNodeId));
+    landingSelect.value = path?.landingNodeId || "";
+    const role = config.chainLandings.find(item => item.nodeId === landingSelect.value);
+    $("chainLandingOnly").checked = role ? role.chainOnly !== false : true;
+    $("chainLandingAuthorized").checked = role?.authorized === true;
+    $("chainPathAuthorized").checked = path?.authorized === true;
+    $("chainPathEnabled").checked = path ? path.enabled !== false : false;
+    const fronts = $("chainFrontChoice"); fronts.replaceChildren(new Option("选择可用 Front", ""));
+    for (const node of artifact?.nodes || []) if (node.groups.includes("Front")) fronts.append(new Option(chainNodeLabel(node.nodeId), node.nodeId));
+    const businesses = $("chainBusinessGroups"); businesses.replaceChildren();
+    for (const group of groups) { const label = document.createElement("label"), input = document.createElement("input"); input.type = "checkbox"; input.value = group; input.checked = (path?.businessGroups || []).includes(group); label.append(input, document.createTextNode(group)); businesses.append(label); }
+    fillChainFrontOrder();
+    const status = artifact?.chainInstances.find(item => item.pathId === path?.pathId);
+    $("chainValidation").textContent = path ? `${status?.status || "UNVERIFIED"}${status?.reasons?.length ? ` · ${status.reasons.join("、")}` : ""}${status?.warnings?.length ? " · 业务限制已生效" : ""}` : "新路径尚未保存。链路连通性不会由编辑器自动测试。";
+    $("chainDeleteButton").classList.toggle("hidden", !path);
+    $("chainPathSelect").value = path?.pathId || "";
+  }
+  function openChainManager(pathId = null) {
+    if (!manifest || !config) { setBanner("请先载入节点清单和分组规则。", "warning"); return; }
+    const select = $("chainPathSelect"); select.replaceChildren(new Option("新建路径…", ""));
+    for (const path of config.chainPaths || []) {
+      const status = artifact?.chainInstances.find(item => item.pathId === path.pathId)?.status || "UNVERIFIED";
+      select.append(new Option(`${path.pathId} · ${status}`, path.pathId));
+    }
+    const path = (config.chainPaths || []).find(item => item.pathId === pathId) || config.chainPaths?.[0] || null;
+    renderChainForm(path); $("chainDialog").showModal();
+  }
+  function saveChainPath() {
+    const pathId = $("chainPathId").value.trim(), landingNodeId = $("chainLandingSelect").value;
+    const authorized = $("chainPathAuthorized").checked, enabled = $("chainPathEnabled").checked;
+    const businessGroups = [...$("chainBusinessGroups").querySelectorAll("input:checked")].map(input => input.value);
+    if (!/^[A-Za-z0-9._-]{1,64}$/.test(pathId)) { $("chainValidation").textContent = "路径 ID 只能包含英文字母、数字、点、下划线或连字符。"; return; }
+    if (!landingNodeId) { $("chainValidation").textContent = "请选择落地节点。"; return; }
+    if (enabled && (!authorized || !$("chainLandingAuthorized").checked)) { $("chainValidation").textContent = "启用前需分别明确授权链路和 Chain 落地。"; return; }
+    if (enabled && (!chainFrontDraft.length || chainFrontDraft.includes(landingNodeId))) { $("chainValidation").textContent = "启用链路需有至少一个非落地的前置节点。"; return; }
+    if (enabled && chainFrontDraft.some(id => !artifact?.nodes.some(node => node.nodeId === id && node.groups.includes("Front")))) { $("chainValidation").textContent = "前置节点必须当前具备 Front 资格。"; return; }
+    const next = clone(config), existing = next.chainPaths.find(item => item.pathId === chainEditingId);
+    if (next.chainPaths.some(item => item.pathId === pathId && item.pathId !== chainEditingId)) { $("chainValidation").textContent = "路径 ID 已存在。"; return; }
+    const role = { nodeId: landingNodeId, chainOnly: $("chainLandingOnly").checked, authorized: $("chainLandingAuthorized").checked };
+    const roleIndex = next.chainLandings.findIndex(item => item.nodeId === landingNodeId);
+    if (roleIndex >= 0) next.chainLandings[roleIndex] = role; else next.chainLandings.push(role);
+    const path = { pathId, landingNodeId, frontNodeIds: [...chainFrontDraft], businessGroups, authorized, enabled, overrideLandingRestrictions: false };
+    if (existing) next.chainPaths = next.chainPaths.map(item => item.pathId === chainEditingId ? path : item); else next.chainPaths.push(path);
+    const errors = engine.validateConfig(next);
+    if (errors.length) { $("chainValidation").textContent = `配置无效：${errors.slice(0, 3).join("；")}`; return; }
+    const built = engine.buildArtifact(manifest, next, { nowMs: Date.now() });
+    const result = built.artifact?.chainInstances.find(item => item.pathId === pathId);
+    if (enabled && (!built.ok || !result?.enabled)) { $("chainValidation").textContent = `链路结构未通过：${result?.reasons?.join("、") || built.errors.join("、")}`; return; }
+    const before = clone(config); config = next; noteMutation(before); chainEditingId = pathId;
+    const select = $("chainPathSelect"); select.replaceChildren(new Option("新建路径…", ""));
+    for (const item of config.chainPaths) select.append(new Option(`${item.pathId} · ${artifact?.chainInstances.find(record => record.pathId === item.pathId)?.status || "UNVERIFIED"}`, item.pathId));
+    renderChainForm(config.chainPaths.find(item => item.pathId === pathId));
+    setBanner("Chain 路径已保存到本地规则；尚未写入服务器或执行真实连通性测试。", "success");
+  }
+  function deleteChainPath() {
+    if (!chainEditingId) return;
+    const before = clone(config);
+    // Chain-only is a separate safety role. Removing a path does not grant direct egress.
+    config = P5Logic.removeChainPathPreservingLanding(config, chainEditingId);
+    noteMutation(before); chainEditingId = null;
+    const select = $("chainPathSelect"); select.replaceChildren(new Option("新建路径…", ""));
+    for (const item of config.chainPaths) select.append(new Option(`${item.pathId} · ${artifact?.chainInstances.find(record => record.pathId === item.pathId)?.status || "UNVERIFIED"}`, item.pathId));
+    renderChainForm(null);
+    setBanner("已删除路径；专用落地角色仍保留，需单独明确解除。", "success");
+  }
+  function restoreDefault(sourceId = null, ids = null) {
+    const before = clone(config);
+    const idSet = new Set(ids || (sourceId ? getNodeIdsBySource(sourceId) : [...selected]));
+    config = P5Logic.restoreManagedRules(config, { sourceId, nodeIds: [...idSet] });
+    noteMutation(before); setBanner("已清除所选对象由编辑器创建的用途限制；质量、地区和检测豁免设置保留。", "success");
+  }
+  function applyProperties(clear = false) {
+    const before = clone(config);
+    const ids = [...selected];
+    if (!clear && $("probePolicy").value) {
+      const blocked = ids.some(id => config.sourceOverrides[currentNodeMap().get(id)?.sourceId]?.probePolicy === "never" && $("probePolicy").value !== "never");
+      if (blocked) { setBanner("所选节点包含永久免测来源，不能将它改为允许检测。", "warning"); return; }
+    }
+    for (const id of ids) {
+      const sourceId = currentNodeMap().get(id)?.sourceId;
+      const sourceExempt = config.sourceOverrides[sourceId]?.probePolicy === "never";
+      if (clear) { if (sourceExempt) delete config.nodeOverrides[id]?.probePolicy; else delete config.nodeOverrides[id]; if (config.nodeOverrides[id] && !Object.keys(config.nodeOverrides[id]).length) delete config.nodeOverrides[id]; continue; }
+      const record = { ...(config.nodeOverrides[id] || {}) };
+      const quality = $("qualityOverride").value; const region = $("regionOverride").value.trim().toUpperCase(); const probe = $("probePolicy").value;
+      const add = $("attributesAdd").value.split(",").map(v => v.trim()).filter(Boolean); const remove = $("attributesRemove").value.split(",").map(v => v.trim()).filter(Boolean);
+      if (quality) record.qualityOverride = quality;
+      if (region) record.regionOverride = region;
+      if (probe) record.probePolicy = probe;
+      if (add.length) record.attributesAdd = unique(add);
+      if (remove.length) record.attributesRemove = unique(remove);
+      if (Object.keys(record).length) config.nodeOverrides[id] = record; else delete config.nodeOverrides[id];
+    }
+    noteMutation(before); setBanner(clear ? "已清除所选节点的人工属性；A2 检测结论没有被修改。" : "已保存人工属性；测量结果仍来自 A2，未被改写。", "success");
+  }
+  function toggleFront() {
+    const before = clone(config);
+    const ids = [...selected]; config.frontNodes ||= [];
+    const hasAll = ids.every(id => config.frontNodes.some(item => item.nodeId === id));
+    config.frontNodes = config.frontNodes.filter(item => !ids.includes(item.nodeId));
+    if (!hasAll) for (const id of ids) config.frontNodes.push({ nodeId: id });
+    noteMutation(before);
+  }
+  function saveFrontRoles() {
+    if (!config) return;
+    const scope = $("frontRoleScope").value;
+    const sourceId = $("ruleSource").value;
+    const ids = [...selected];
+    if (scope === "source" && !sourceId) { setBanner("来源级前置池角色请先选择来源。", "warning"); return; }
+    if (scope === "exact" && !ids.length) { setBanner("精确前置池角色请先选择节点。", "warning"); return; }
+    const before = clone(config); config.frontRoleRules ||= [];
+    for (const role of ["Mine", "COS"]) {
+      const checked = $(role === "Mine" ? "frontRoleMine" : "frontRoleCos").checked;
+      const targets = scope === "source" ? [sourceId] : ids;
+      for (const target of targets) {
+        config.frontRoleRules = config.frontRoleRules.filter(rule => !(rule.scope === scope && rule.role === role && (scope === "source" ? rule.sourceId === target : rule.nodeId === target)));
+        if (checked) config.frontRoleRules.push({ id: `front-role-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`, scope, ...(scope === "source" ? { sourceId: target } : { nodeId: target }), role });
+      }
+    }
+    noteMutation(before); setBanner("前置池角色已单独保存；角色本身不授予普通出口或 Front 资格。", "success");
+  }
+  function openRebind(item) {
+    const refs = allSpecialReferences(); const categories = refs.get(item.nodeId) || new Set();
+    $("rebindSummary").textContent = `${item.displayName} → 选择新 Node ID。只迁移选中的用途、人工属性或链路引用；不复制旧检测结果。`;
+    const select = $("rebindTarget"); select.replaceChildren();
+    for (const node of manifest.nodes) { const option = document.createElement("option"); option.value = node.nodeId; option.textContent = `${node.sourceId} · ${node.displayName} (${node.nodeId.slice(-8)})`; select.append(option); }
+    const host = $("rebindOptions"); host.replaceChildren();
+    for (const [key, label] of [["rules", "精确业务用途规则"], ["override", "人工属性"], ["front", "Front 资格"], ["landing", "Chain 落地角色"], ["chainRefs", "Chain 路径前置或落地引用"]]) {
+      const relevant = key === "rules" ? categories.has("精确用途规则") : key === "override" ? categories.has("人工节点属性") : key === "front" ? categories.has("Front 资格") : key === "landing" ? categories.has("Chain 落地角色") : [...categories].some(c => c.startsWith("链路 "));
+      if (!relevant) continue; const l = document.createElement("label"), cb = document.createElement("input"); cb.type = "checkbox"; cb.value = key; cb.checked = true; l.append(cb, document.createTextNode(label)); host.append(l);
+    }
+    $("rebindDialog").dataset.oldId = item.nodeId; $("rebindDialog").showModal();
+  }
+  function doRebind() {
+    const oldId = $("rebindDialog").dataset.oldId, newId = $("rebindTarget").value; if (!newId || oldId === newId) return;
+    const before = clone(config);
+    const options = new Set([...$("rebindOptions").querySelectorAll("input:checked")].map(x => x.value));
+    if (!options.size) { setBanner("请至少选择一类要迁移的设置。", "warning"); return; }
+    const oldOverride = config.nodeOverrides[oldId], targetOverride = config.nodeOverrides[newId];
+    if (options.has("override") && oldOverride && targetOverride && Object.keys(oldOverride).some(k => targetOverride[k] != null && engine.stable(targetOverride[k]) !== engine.stable(oldOverride[k]))) { setBanner("目标节点已有冲突属性；请先人工处理冲突，再分批迁移。", "warning"); return; }
+    config = P5Logic.rebindSettings(config, oldId, newId, options);
+    $("rebindDialog").close(); noteMutation(before); setBanner("已迁移所选配置字段；测量结果没有从旧身份复制。", "success");
+  }
+  function resetSourceFilters() { filtersInitialized = false; renderSourceFiltersIfNeeded(); }
+  function installData(a2, configValue, options = {}) {
+    manifest = parseManifest(a2); config = configValue; originalConfig = clone(configValue); previousManifest = options.previous || null; specialArchive = options.archive || [];
+    selected.clear(); filtersInitialized = false; serverHash = options.sha256 !== undefined ? options.sha256 : serverHash; serverStatus = options.status !== undefined ? options.status : serverStatus; online = options.online ?? online;
+    resetSourceFilters(); render();
+  }
+  async function fileJson(file) { return JSON.parse(await file.text()); }
+  async function readFile(file, asConfig = false) {
+    if (!file) return;
+    try {
+      if (asConfig) { const next = parseConfigText(await file.text()); if (!manifest) throw new Error("请先导入 A2"); config = next; if (!online) originalConfig = clone(next); undoConfig = null; render(); setBanner(`已导入并校验 ${file.name}。`, "success"); }
+      else { const data = await fileJson(file); if (file === $("a2File").files[0]) { manifest = parseManifest(data); selected.clear(); resetSourceFilters(); render(); }
+        else if (file === $("previousFile").files[0]) { previousManifest = parseManifest(data); render(); }
+        setBanner(`已载入 ${file.name}。`, "success"); }
+    } catch (error) { setBanner(error.message, "error"); }
+  }
+  function downloadConfig() {
+    try {
+      const text = configText(); const blob = new Blob([text], { type: "text/javascript;charset=utf-8" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "group_config.js"; link.style.display = "none"; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+      $("configText").value = text; $("configText").focus(); $("configText").select(); setBanner("已触发 group_config.js 下载。若浏览器拦截，可在高级文本框手工复制。", "success");
+    } catch { $("configText").value = configText(); $("configText").focus(); $("configText").select(); setBanner("下载受浏览器限制；完整配置已在高级文本框选中，可手工复制。", "warning"); }
+  }
+  const nativeFiles = {
+    runner: "P5 Native Runner", a2: "P5 Native A2", previousA2: "P5 Native A2 Previous",
+    config: "P5 Native Group Config", exclusions: "P5 Native Source Exclusions",
+    status: "P5 Native Status", archive: "P5 Native Special Archive"
+  };
+  async function nativeRecord(name) {
+    const response = await fetch(`/api/wholeFile/${encodeURIComponent(name)}`, { cache: "no-store" });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || body.status !== "success" || !body.data) throw new Error(body.error?.message || `无法读取原生文件 (${response.status})`);
+    return body.data;
+  }
+  async function nativeTrigger(mode, params = {}) {
+    const query = new URLSearchParams({ mode, ...params });
+    const response = await fetch(`/api/file/${encodeURIComponent(nativeFiles.runner)}?${query}`, { cache: "no-store" });
+    const body = await response.text();
+    if (!response.ok) throw new Error(`Sub-Store 执行失败 (${response.status})`);
+    let result;
+    try { result = JSON.parse(body); } catch { throw new Error("Sub-Store 返回了无效结果"); }
+    if (result.result === "failed") throw new Error(result.errorCategory || "原生处理失败");
+    return result;
+  }
+  async function nativeHash(value) {
+    if (globalThis.crypto?.subtle) {
+      const bytes = new TextEncoder().encode(value), digest = await crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+    return engine.digest(value);
+  }
+  async function api(path, options = {}) {
+    const method = options.method || "GET";
+    if (window.location.protocol === "file:") throw new Error("离线文件模式不连接 Sub-Store；请使用在线同源页面或导入/导出文件");
+    if (path === "/api/status" && method === "GET") return JSON.parse((await nativeRecord(nativeFiles.status)).content || "{}");
+    if (path === "/api/private-a2" && method === "GET") return JSON.parse((await nativeRecord(nativeFiles.a2)).content || "{}");
+    if (path === "/api/previous-a2" && method === "GET") {
+      try { return JSON.parse((await nativeRecord(nativeFiles.previousA2)).content || "null"); } catch { return null; }
+    }
+    if (path === "/api/special-archive" && method === "GET") {
+      try { return JSON.parse((await nativeRecord(nativeFiles.archive)).content || "{}"); } catch { return { items: [] }; }
+    }
+    if (path === "/api/source-exclusions" && method === "GET") {
+      const value = JSON.parse((await nativeRecord(nativeFiles.exclusions)).content || "{}");
+      return { ...value, sha256: await nativeHash(JSON.stringify(value)) };
+    }
+    if (path === "/api/source-exclusions" && method === "POST") {
+      const requested = JSON.parse(options.body || "{}");
+      const old = await nativeRecord(nativeFiles.exclusions), oldValue = JSON.parse(old.content || "{}");
+      if (requested.expectedSha256 !== await nativeHash(JSON.stringify(oldValue))) throw new Error("配置已被其他操作修改，请重新连接后再保存");
+      const value = { schemaVersion: "p5-source-exclusions/v1", sourceIds: [...new Set(requested.sourceIds || [])].sort(), subscriptionNames: oldValue.subscriptionNames || [] };
+      const saved = await fetch(`/api/file/${encodeURIComponent(nativeFiles.exclusions)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: JSON.stringify(value) }) });
+      if (!saved.ok) throw new Error(`来源清单保存失败 (${saved.status})`);
+      return { ...value, sha256: await nativeHash(JSON.stringify(value)) };
+    }
+    if (path === "/api/config" && method === "GET") {
+      const item = await nativeRecord(nativeFiles.config);
+      return { configText: item.content || "", sha256: await nativeHash(item.content || "") };
+    }
+    if (path === "/api/config" && method === "POST") {
+      const requested = JSON.parse(options.body || "{}");
+      const current = await nativeRecord(nativeFiles.config), currentText = current.content || "";
+      if (requested.expectedSha256 !== await nativeHash(currentText)) throw new Error("配置已被其他操作修改，请重新连接后再保存");
+      parseConfigText(requested.configText);
+      const saved = await fetch(`/api/file/${encodeURIComponent(nativeFiles.config)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: requested.configText }) });
+      if (!saved.ok) throw new Error(`规则保存失败 (${saved.status})`);
+      return { sha256: await nativeHash(requested.configText), status: await api("/api/status") };
+    }
+    if (path === "/api/source-discovery" && method === "GET") return nativeTrigger("discover");
+    if (path === "/api/generate") return nativeTrigger("generate");
+    if (path === "/api/refresh") return nativeTrigger("refresh");
+    if (path === "/api/refresh-source") return nativeTrigger("refresh", JSON.parse(options.body || "{}"));
+    if (path === "/api/source-identity/confirm") return nativeTrigger("confirmIdentity", JSON.parse(options.body || "{}"));
+    if (path === "/api/ipquality/plan") return nativeTrigger("ipqualityPlan");
+    if (path === "/api/ipquality/run") {
+      const requested = JSON.parse(options.body || "{}").nodeIds || [];
+      return nativeTrigger("ipquality", { nodeIds: requested.join(",") });
+    }
+    if (path === "/api/restore-last-good") return nativeTrigger("restore");
+    throw new Error(`此操作尚未接入 Sub-Store 原生 API: ${path}`);
+  }
+  async function connect() {
+    if (dirty() && !confirm("连接会载入 VPS 当前规则并替换本地未保存修改。继续？")) return;
+    try {
+      const [status, a2, configResult, previous, archive, exclusions, discovery] = await Promise.all([api("/api/status"), api("/api/private-a2"), api("/api/config"), api("/api/previous-a2"), api("/api/special-archive"), api("/api/source-exclusions"), api("/api/source-discovery")]);
+      const parsedConfig = parseConfigText(configResult.configText);
+      excludedSourceIds = new Set(exclusions.sourceIds || []);
+      discoverySources = Array.isArray(discovery.sources) ? discovery.sources : [];
+      installData(a2, parsedConfig, { previous: previous?.nodes ? previous : null, archive: archive.items || [], sha256: configResult.sha256, status, online: true });
+      setBanner("已通过 Sub-Store 同源文件 API 读取 A2 和分组规则；完整节点凭据不会载入浏览器。", "success");
+    } catch (error) { setBanner(`私有服务器连接失败：${error.message}。离线导入和导出仍可继续。`, "warning"); }
+  }
+  async function generateOnly() {
+    try {
+      setBanner("正在由 Sub-Store 读取当前有效快照生成配置…", "info");
+      const result = await api("/api/generate", { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } });
+      if (result.result !== "pass" || !Number.isFinite(result.profileCount)) throw new Error(result.errorCategory || "配置生成未确认成功");
+      generation = result; serverStatus = result.status || await api("/api/status"); render();
+      setBanner(`已生成 ${result.profileCount} 套配置；前处理与 IPQuality 未运行。`, "success"); return true;
+    } catch (error) {
+      setBanner(`配置生成失败：${error.message}。服务器保留上一份 last-good 运行配置。`, "error");
+      try { serverStatus = await api("/api/status"); render(); } catch {}
+      return false;
+    }
+  }
+  async function saveAndGenerate() {
+    try {
+      const savingConfig = clone(config), text = configText(savingConfig); setBanner("正在校验并保存规则…", "info");
+      const saved = await api("/api/config", { method: "POST", body: JSON.stringify({ configText: text, expectedSha256: serverHash }), headers: { "Content-Type": "application/json" } });
+      serverHash = saved.sha256; originalConfig = savingConfig; serverStatus = saved.status; render(); setBanner(dirty() ? "保存时你又修改了本地规则；已保存版本开始生成，后续编辑仍标记为未保存。" : "分组配置已原子保存；最终 YAML 尚未确认更新。", "success");
+      await generateOnly();
+    } catch (error) { setBanner(`保存未完成：${error.message}。现有配置和运行产物保持可用。`, "error"); try { serverStatus = await api("/api/status"); render(); } catch {} }
+  }
+  async function toggleSourceExclusion(sourceId) {
+    if (!online || !confirm("此操作只修改来源纳入清单，不会立即请求订阅。需随后单独刷新节点库才生效。继续？")) return;
+    try {
+      const current = await api("/api/source-exclusions");
+      const ids = new Set(current.sourceIds || []);
+      if (ids.has(sourceId)) ids.delete(sourceId); else ids.add(sourceId);
+      const saved = await api("/api/source-exclusions", { method: "POST", body: JSON.stringify({ sourceIds: [...ids].sort(), expectedSha256: current.sha256 }), headers: { "Content-Type": "application/json" } });
+      excludedSourceIds = new Set(saved.sourceIds); discoverySources = (await api("/api/source-discovery")).sources || []; render();
+      setBanner("来源纳入清单已更新；尚未刷新或请求任何来源。", "success");
+    } catch (error) { setBanner(`来源清单未保存：${error.message}。未触发订阅刷新。`, "error"); }
+  }
+  async function refreshNodes() {
+    if (dirty()) { setBanner("先保存并生成，或导出规则后再刷新节点库；本次刷新未发送来源请求。", "warning"); return; }
+    if (!confirm("这会按统一发现结果刷新当前纳入的机场及本地节点；每个来源调用一次，不对已排除来源、受保护来源运行 IPQuality，也不运行延迟检测。继续？")) return;
+    try { setBanner("正在刷新机场节点库；请等待 Sub-Store 完成…", "info"); const result = await api("/api/refresh", { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } });
+      const [a2, previous, archive, status, discovery] = await Promise.all([api("/api/private-a2"), api("/api/previous-a2"), api("/api/special-archive"), api("/api/status"), api("/api/source-discovery")]);
+      discoverySources = discovery.sources || [];
+      installData(a2, config, { previous: previous?.nodes ? previous : null, archive: archive.items || [], sha256: serverHash, status, online: true });
+      const exclusions = await api("/api/source-exclusions"); excludedSourceIds = new Set(exclusions.sourceIds || []);
+      setBanner(`节点库刷新完成：${result.sourceFetchInvocations ?? result.feedFetches ?? 0} 次来源获取调用；IPQuality 与延迟检测新增 0。`, "success"); await generateOnly();
+    } catch (error) { setBanner(`节点库刷新失败：${error.message}。保留上一有效 A1/A2。`, "error"); }
+  }
+  async function refreshOneSource(sourceId, sourceName) {
+    if (!online || dirty()) { setBanner("请先连接私有服务器并保存规则；本次未请求来源。", "warning"); return; }
+    if (!confirm(`仅刷新来源“${sourceName}”一次，并重新生成四套 YAML？其他来源快照不变，不运行 IPQuality 或延迟检测。`)) return;
+    try {
+      setBanner(`正在单独刷新来源“${sourceName}”…`, "info");
+      const result = await api("/api/refresh-source", { method: "POST", body: JSON.stringify({ sourceId }), headers: { "Content-Type": "application/json" } });
+      const [a2, previous, archive, status, discovery] = await Promise.all([api("/api/private-a2"), api("/api/previous-a2"), api("/api/special-archive"), api("/api/status"), api("/api/source-discovery")]);
+      discoverySources = discovery.sources || [];
+      installData(a2, config, { previous: previous?.nodes ? previous : null, archive: archive.items || [], sha256: serverHash, status, online: true });
+      const fetchCount = result.feedFetches ?? result.sourceFetchInvocations ?? result.refresh?.feedFetches ?? 0;
+      if (await generateOnly()) setBanner(`单来源刷新完成：${fetchCount} 次来源获取调用；未运行 IPQuality 或延迟检测，四套 YAML 已更新。`, "success");
+    } catch (error) { setBanner(`单来源刷新未完成：${error.message}。其他来源及现有运行配置保持可用。`, "error"); }
+  }
+  async function confirmSourceIdentity(currentSourceId, sourceName, identityFingerprint, previousSourceId) {
+    if (!previousSourceId) { setBanner("先选择要关联的历史来源；本次未请求来源。", "warning"); return; }
+    if (!online || dirty()) { setBanner("请先连接私有服务器并保存规则；本次未请求来源。", "warning"); return; }
+    const detail = discoverySources.find(source => source.sourceId === currentSourceId)?.identityCandidateDetails?.find(item => item.sourceId === previousSourceId);
+    const previousLabel = detail?.sourceName || "历史来源（待确认）";
+    if (!confirm(`将“${sourceName}”关联到历史来源“${previousLabel}”，并只请求该来源一次后生成四套 YAML？这会迁移该来源的稳定身份与现有规则，不会请求其他机场或运行 IPQuality。`)) return;
+    try {
+      setBanner(`正在确认来源映射并仅刷新“${sourceName}”…`, "info");
+      const result = await api("/api/source-identity/confirm", { method: "POST", body: JSON.stringify({ identityFingerprint, sourceId: previousSourceId }), headers: { "Content-Type": "application/json" } });
+      const [a2, previous, archive, status, discovery] = await Promise.all([api("/api/private-a2"), api("/api/previous-a2"), api("/api/special-archive"), api("/api/status"), api("/api/source-discovery")]);
+      discoverySources = discovery.sources || [];
+      installData(a2, config, { previous: previous?.nodes ? previous : null, archive: archive.items || [], sha256: serverHash, status, online: true });
+      const fetchCount = result.feedFetches ?? result.sourceFetchInvocations ?? result.refresh?.feedFetches ?? 0;
+      if (await generateOnly()) setBanner(`来源映射已确认：${fetchCount} 次来源获取调用；未运行 IPQuality 或延迟检测，四套 YAML 已更新。`, "success");
+    } catch (error) { setBanner(`来源映射未完成：${error.message}。旧身份和最近有效配置继续保留。`, "error"); }
+  }
+  async function refreshIpquality() {
+    if (dirty()) { setBanner("先保存当前分组规则，再运行 IPQuality；避免检测完成后按旧配置生成运行文件。", "warning"); return; }
+    try { const plan = await api("/api/ipquality/plan"); const count = plan.selectedCount || 0;
+      if (plan.result !== "pass") throw new Error(plan.errorCategory || "IPQUALITY_PLAN_UNAVAILABLE");
+      if (!count) { setBanner(`当前没有符合条件的普通节点；受保护来源 ${plan.protectedSourceCount || 0} 个、Chain 落地免测。未发起网络请求。`, "success"); return; }
+      const requestedNodeIds = [...selected];
+      if (requestedNodeIds.length < 1 || requestedNodeIds.length > 3) { setBanner("请先从节点清单明确选择 1–3 个普通节点，再运行 IPQuality；本次未发起网络请求。", "warning"); return; }
+      const eligible = new Set(plan.eligibleNodeIds || []);
+      if (requestedNodeIds.some(nodeId => !eligible.has(nodeId))) throw new Error("所选节点不在普通节点检测范围内");
+      const requestedNames = requestedNodeIds.map(nodeId => manifest.nodes.find(node => node.nodeId === nodeId)?.displayName || nodeId);
+      if (!confirm(`本次仅检测所选 ${requestedNodeIds.length} 个普通节点：\n${requestedNames.join("\n")}\n受保护来源及 Chain 落地免测。确认执行？`)) return;
+      const result = await api("/api/ipquality/run", { method: "POST", body: JSON.stringify({ nodeIds: requestedNodeIds }), headers: { "Content-Type": "application/json" } });
+      if (result.result !== "pass" || result.checked !== requestedNodeIds.length) throw new Error(result.errorCategory || "IPQUALITY_RESULT_NOT_CONFIRMED");
+      if ((result.checked || 0) > 0) {
+        const latest = parseManifest(await api("/api/private-a2"));
+        const availableIds = new Set(latest.nodes.map(node => node.nodeId));
+        manifest = latest; selected = new Set([...selected].filter(nodeId => availableIds.has(nodeId)));
+        filtersInitialized = false; resetSourceFilters(); render();
+      }
+      if (await generateOnly()) setBanner(`IPQuality 完成并写回节点属性：${result.checked} 个；已重新生成四套 YAML。`, "success");
+    } catch (error) { setBanner(`IPQuality 入口未执行：${error.message}。没有以分组刷新触发检测。`, "warning"); }
+  }
+  async function restoreLastGood() {
+    if (!serverHash || !confirm("将当前分组规则恢复到最近一次成功生成的版本，并重新生成四套 YAML。继续？")) return;
+    try {
+      const restored = await api("/api/restore-last-good", { method: "POST", body: JSON.stringify({ expectedSha256: serverHash }), headers: { "Content-Type": "application/json" } });
+      const value = await api("/api/config"); config = parseConfigText(value.configText); originalConfig = clone(config); serverHash = value.sha256; serverStatus = restored.status; undoConfig = null; render();
+      await generateOnly();
+    } catch (error) { setBanner(`恢复未完成：${error.message}`, "error"); }
+  }
+
+  $("demoButton").addEventListener("click", () => { try { installData(clone(fixtureA2), parseConfigText(fixtureConfig), { online: false, status: null, sha256: null }); setBanner("虚构演示数据已载入；所有节点地址均为占位身份，未执行网络请求。", "success"); } catch (error) { setBanner(error.message, "error"); } });
+  $("a2File").addEventListener("change", ev => readFile(ev.target.files[0])); $("previousFile").addEventListener("change", ev => readFile(ev.target.files[0])); $("configFile").addEventListener("change", ev => readFile(ev.target.files[0], true));
+  $("searchInput").addEventListener("input", render); for (const id of ["sourceFilter", "regionFilter", "qualityFilter", "attributeFilter"]) $(id).addEventListener("change", render);
+  $("selectVisibleButton").addEventListener("click", () => { for (const node of filteredManifestNodes()) selected.add(node.nodeId); render(); }); $("clearSelectionButton").addEventListener("click", () => { selected.clear(); render(); });
+  $("assignButton").addEventListener("click", () => { try { applyAssignment(); } catch (error) { setBanner(error.message, "warning"); } });
+  $("operationSelect").addEventListener("change", render);
+  $("keywordSource").addEventListener("change", render);
+  $("namingMode").addEventListener("change", commitNamingMode);
+  $("frontRoleScope").addEventListener("change", render);
+  $("ruleSource").addEventListener("change", () => { if ($("frontRoleScope").value === "source") render(); });
+  $("restoreSelectionButton").addEventListener("click", () => { const src = $("ruleSource").value; if (!selected.size && !src) { setBanner("请选中节点，或先选择要恢复默认的来源。", "warning"); return; } restoreDefault(selected.size ? null : src, selected.size ? [...selected] : null); });
+  $("savePropertiesButton").addEventListener("click", () => applyProperties(false)); $("clearPropertiesButton").addEventListener("click", () => applyProperties(true)); $("frontToggleButton").addEventListener("click", toggleFront); $("saveFrontRolesButton").addEventListener("click", saveFrontRoles);
+  $("undoButton").addEventListener("click", () => { if (!undoConfig) return; config = clone(undoConfig); undoConfig = null; refresh(); });
+  $("exportButton").addEventListener("click", downloadConfig); $("copySelectButton").addEventListener("click", () => { $("configText").focus(); $("configText").select(); setBanner("完整规则文本已选中；可用键盘复制。", "success"); });
+  $("connectButton").addEventListener("click", connect); $("saveButton").addEventListener("click", saveAndGenerate); $("generateButton").addEventListener("click", generateOnly); $("refreshButton").addEventListener("click", refreshNodes); $("ipqButton").addEventListener("click", refreshIpquality);
+  $("restoreConfigButton").addEventListener("click", restoreLastGood);
+  $("chainPathSelect").addEventListener("change", () => renderChainForm(config.chainPaths.find(item => item.pathId === $("chainPathSelect").value) || null));
+  $("chainNewButton").addEventListener("click", () => renderChainForm(null));
+  $("chainFrontAdd").addEventListener("click", () => { const id = $("chainFrontChoice").value; if (id && !chainFrontDraft.includes(id)) chainFrontDraft.push(id); fillChainFrontOrder(); });
+  $("chainSaveButton").addEventListener("click", saveChainPath); $("chainDeleteButton").addEventListener("click", deleteChainPath); $("chainCloseButton").addEventListener("click", () => $("chainDialog").close());
+  $("rebindForm").addEventListener("submit", ev => { if (ev.submitter?.id !== "confirmRebind") return; ev.preventDefault(); doRebind(); });
+  for (const target of [$("groupCards"), document.querySelector(".auto-zone")]) target.addEventListener("dragover", ev => ev.preventDefault());
+  document.querySelector(".auto-zone").addEventListener("drop", ev => { ev.preventDefault(); const value = ev.dataTransfer.getData("text/plain"); if (value.startsWith("source:")) restoreDefault(value.slice(7)); else if (value.startsWith("nodes:")) restoreDefault(null, value.slice(6).split(",").filter(Boolean)); });
+  render();
+})();
+</script>
+</body>
+</html>
