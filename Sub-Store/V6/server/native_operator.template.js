@@ -276,13 +276,13 @@ function generate(state) {
 }
 function planQuality(state) {
   const config = getConfig(), e = engine();
-  const planProtected = new Function(`${nativeBundle.qualityGate}\nreturn planProtectedIPQuality;`)();
-  const planned = planProtected(state.a1, state.a2, config, state.protectedSources, e);
+  const gate = new Function(`${nativeBundle.qualityGate}\nreturn { planProtectedIPQuality, isAllowedHttpMetaHost };`)();
+  const planned = gate.planProtectedIPQuality(state.a1, state.a2, config, state.protectedSources, e);
   if (!planned.ok) throw new Error(planned.error || 'IPQUALITY_PLAN_INVALID');
-  return { planned, config, engine: e };
+  return { planned, config, engine: e, isAllowedHttpMetaHost: gate.isAllowedHttpMetaHost };
 }
 async function runIPQuality(state, requestedNodeIds = null) {
-  const { planned } = planQuality(state);
+  const { planned, isAllowedHttpMetaHost } = planQuality(state);
   let eligibleRows = planned.eligibleRows;
   if (requestedNodeIds != null) {
     if (!Array.isArray(requestedNodeIds) || requestedNodeIds.length < 1 || requestedNodeIds.length > 3
@@ -295,7 +295,7 @@ async function runIPQuality(state, requestedNodeIds = null) {
   const args = state.ipqualitySettings?.arguments;
   if (!args || typeof args !== 'object' || Array.isArray(args) || !Object.keys(args).length) return { result: 'skipped', checked: 0, detectorStarts: 0, detectorInputCount: 0, reason: 'ipquality-settings-not-configured' };
   const host = String(args.http_meta_host || '127.0.0.1');
-  if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error('HTTP_META_HOST_NOT_LOCAL');
+  if (!isAllowedHttpMetaHost(host)) throw new Error('HTTP_META_HOST_NOT_LOCAL');
   if (Object.values(args).some(value => !['string','number','boolean'].includes(typeof value))) throw new Error('IPQUALITY_SETTINGS_INVALID');
   Object.assign(args, { '阶段': 'Full', '过滤Risk': '0', '过滤失效': '0', '检测Chain': '0', '诊断': '0', '日志': '0', '日志详情': '0', '地理日志详情': '0', '结构化输出': '1', '出口并发': '1', '数据并发': '1' });
   let detectorStarts = 0, detectorStops = 0;

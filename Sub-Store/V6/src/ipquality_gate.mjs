@@ -1,3 +1,9 @@
+export function isAllowedHttpMetaHost(host) {
+  if (["127.0.0.1", "localhost", "::1"].includes(host)) return true;
+  return typeof host === "string" && host.length <= 63
+    && /^(?=.*[a-z])[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(host);
+}
+
 export function planProtectedIPQuality(a1, a2, config, protectedSources, engine) {
   if (!protectedSources || protectedSources.schemaVersion !== "p5-protected-sources/v1"
       || !Array.isArray(protectedSources.sourceIds) || !Array.isArray(protectedSources.nodeIds ?? [])
