@@ -31,7 +31,7 @@ if (remaining) throw new Error(`NATIVE_TEMPLATE_MARKER_REMAINS:${remaining[0]}`)
 mkdirSync(resolve(root, 'operators'), { recursive: true });
 writeFileSync(resolve(root, 'operators/P5-Native.js'), output, { mode: 0o600 });
 
-const rawUrl = 'https://raw.githubusercontent.com/CosmosDiv/Clash-Rules/main/Sub-Store/V6/P5-Native.js';
+const rawUrl = 'https://raw.githubusercontent.com/CosmosDiv/Clash-Rules/main/Sub-Store/V6/operators/P5-Native.js';
 writeFileSync(resolve(root, 'SubStore-Native-Runner.json'), JSON.stringify({
   name: 'P5 Native Runner', type: 'text', source: 'local', content: ' ',
   process: [{ type: 'Script Operator', args: { mode: 'link', content: `${rawUrl}#mode=status` } }],

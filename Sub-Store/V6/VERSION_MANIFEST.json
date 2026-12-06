@@ -6,8 +6,8 @@
     "README.md": "77435d37bcd3a521748a338d912fa2df8ef534ecbdb4907560ed27aa8e4f5094",
     "build_editor.py": "2065c1a8adafc42201e01fa78f84c7fc9fe6d8a131e675722fae7df8fe70ed80",
     "operators/P5-Native.js": "3a77c547dbbaa4363fb3427962d412a4a2eb05227e30f2eea473f1e52e891d07",
-    "SubStore-Native-Runner.json": "067790de00285087bea786aa8fe0af607551ffdd0e0a9088407111ab85e0831c",
-    "SubStore-Native-Daily-Trigger.json": "ae2384baf8fd3d3c900e0495988ea4332c4ab422a418479729ab5381414d8c8b",
+    "SubStore-Native-Runner.json": "0c513532934e1b242c14cba9a974495a14e74551e60e16ca2ba5cf339b65a25a",
+    "SubStore-Native-Daily-Trigger.json": "0a471a3b228595893b8d5d5afd3a6341fa1e07c8f062a200947522b45a60ff78",
     "SubStore-Editor.html": "fc2571431ad4e924f1f915191997f63a0002a5e3e973f98e3cc3dad873c266cc",
     "templates/mihomo_pro_v6.0.0-rc1.yaml": "4fb20c098171c2d4e94d57dadf43cdc6053046ed448409a041b5ff59e58046a2",
     "templates/openclash_pro_v6.0.0-rc1.yaml": "5ff63b0f3512bfc3a52a807cfd9ef2abe402f444edf7f6462bb31ea39a623cf9",
@@ -24,7 +24,7 @@
     "src/subscription_url.mjs": "4b3c6f5c5d743c6a349288207a004077e6d62ad3ba01e62b4410835f5555b984",
     "src/default_group_config.mjs": "d442f4feb109b9db7e251872e2df3b75fa6255f9ec712958228ddc6814365fe2",
     "server/native_operator.template.js": "f348b1b9d507c1d6575c8bad7ade5948928f1a5732e8cbdba6e49412c5b8866d",
-    "server/build_native.mjs": "c132bbf17b7833bf492a49d67a68e0835d87986ddfa7f0eb5d01837bde640bca",
+    "server/build_native.mjs": "6169df5ba28a95b5638bb257e54a60582bb85da0cf49200e12b66464dba7a2b0",
     "editor/app.js": "72723437e00f789c8a1cbe2ad2d5b3e7ba607dc8c9484447e89d6f7bca6ad69b",
     "editor/index.html": "dc41e2c38cc4023a4bab8018151c8db7c4d47b5a79673c8375bd04008f6424d6",
     "editor/styles.css": "eb364d8dc71b926723a74c71b7e973b5c628e1d4a54ec7f921527fa3ed8dcd44",
@@ -32,9 +32,9 @@
     "reference/node_standardizer_v2.1.6.js": "71fb0d7a7ec373e04ced00491562b22f892d0cc4e23906e809cae138f24f57f7",
     "fixtures/synthetic_a2.json": "7ef07d1c94cc327baf61eaba4e2a15c734796bddaa5e42bf74bd1f1b9916e8a8",
     "fixtures/synthetic_group_config.js": "6552507392d34a42c90f14693634058349103da01004d6d592585ca191976030",
-    "tests/test_native.mjs": "99e04aa4385046ed3b488fed5f9c8b3933c915fb6d6e7c3a703060c94427724d",
+    "tests/test_native.mjs": "1c6f4b587a5ad85f8e7a88ddff0bdf04995da5bf0349a5c1ff7c0e60e8cd57a1",
     "DATA_CONTRACT.md": "394a4cccaa8cc6c37ddb190b9b165b29595151a62ffc63a2767e710a7e84a887",
     "FILE_ROLES.md": "bd8794cfed6a6815e33be9ebd536a136c1d269833030c06a487881ce696950b0",
-    "USER_GUIDE.md": "6dab48be42f3cd81923d79a6b6938dd2ef0c056b6b5b8b24369d5e8205354c2e"
+    "USER_GUIDE.md": "7dcf1900725fdbb933cc2278899fa0992b76bf9a4be39e9ac4c74e17119932a6"
   }
 }

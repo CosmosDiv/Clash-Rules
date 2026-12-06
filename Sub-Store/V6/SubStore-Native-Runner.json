@@ -8,7 +8,7 @@
       "type": "Script Operator",
       "args": {
         "mode": "link",
-        "content": "https://raw.githubusercontent.com/CosmosDiv/Clash-Rules/main/Sub-Store/V6/P5-Native.js#mode=status"
+        "content": "https://raw.githubusercontent.com/CosmosDiv/Clash-Rules/main/Sub-Store/V6/operators/P5-Native.js#mode=status"
       }
     }
   ]

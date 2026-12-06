@@ -19,6 +19,10 @@ const config = JSON.parse(configMatch[1]);
 assert.deepEqual(engine.validateConfig(config), []);
 
 const builtJs = read('operators/P5-Native.js');
+const runnerLink = JSON.parse(read('SubStore-Native-Runner.json')).process[0].args.content;
+const dailyLink = JSON.parse(read('SubStore-Native-Daily-Trigger.json')).process[0].args.content;
+assert.match(runnerLink, /\/Sub-Store\/V6\/operators\/P5-Native\.js#mode=status$/);
+assert.match(dailyLink, /\/Sub-Store\/V6\/operators\/P5-Native\.js#mode=daily$/);
 new Function(`return async function operator(input, targetPlatform, context) {\n${builtJs}\n}`);
 assert.doesNotMatch(builtJs, /require\(['"]fs['"]\)|\/opt\/app\/data|private_adapter|release_sync/);
 assert.match(builtJs, /substore\.write\(all, 'files'\)/);

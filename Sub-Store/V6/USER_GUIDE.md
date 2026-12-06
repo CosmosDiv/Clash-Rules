@@ -3,7 +3,7 @@
 ## 初次安装
 
 1. 在 Sub-Store 的 Files 中导入 `SubStore-Native-Runner.json`，或按该文件建立同名 `text` 文件并添加其中的 Script Operator。
-2. Runner 使用固定链接 `https://raw.githubusercontent.com/CosmosDiv/Clash-Rules/main/Sub-Store/V6/P5-Native.js#mode=status`。默认 `status` 是只读状态，不会触发机场请求或节点检测。
+2. Runner 使用固定链接 `https://raw.githubusercontent.com/CosmosDiv/Clash-Rules/main/Sub-Store/V6/operators/P5-Native.js#mode=status`。默认 `status` 是只读状态，不会触发机场请求或节点检测。
 3. 先用 Sub-Store 原生备份保存现有数据。仅在全新空环境调用 `/api/file/P5%20Native%20Runner?mode=init` 初始化；已有 Native 私有数据时不要重复初始化。
 4. 在 Sub-Store 的订阅页添加或保留机场订阅。首次身份映射未确认前，不要把待确认来源用于 Front、Chain 或普通出口。
 
