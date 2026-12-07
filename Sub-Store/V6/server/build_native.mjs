@@ -16,6 +16,7 @@ const values = {
   __P5_IPQUALITY_SOURCE__: read('src/ipquality.js'),
   __P5_LOGIC_SOURCE__: read('src/p5_logic.js'),
   __P5_OPERATION_LOCK_SOURCE__: moduleBody('src/operation_lock.mjs'),
+  __P5_DIAGNOSTICS_SOURCE__: moduleBody('src/diagnostics.mjs'),
   __P5_SUBSCRIPTION_URL_SOURCE__: moduleBody('src/subscription_url.mjs'),
   __P5_DEFAULT_GROUP_CONFIG_SOURCE__: moduleBody('src/default_group_config.mjs'),
   __P5_TEMPLATES__: Object.fromEntries([
@@ -47,7 +48,7 @@ const publicFiles = [
   'templates/mihomo_pro_v6.0.0-rc1.yaml', 'templates/openclash_pro_v6.0.0-rc1.yaml',
   'templates/openclash_pro_smart_v6.0.0-rc1.yaml', 'templates/surfing_pro_v6.0.0-rc1.yaml',
   'src/group_engine.js', 'src/source_discovery.mjs', 'src/refresh_core.mjs', 'src/node_standardizer.js',
-  'src/ipquality_gate.mjs', 'src/ipquality.js', 'src/p5_logic.js', 'src/operation_lock.mjs', 'src/subscription_url.mjs', 'src/default_group_config.mjs', 'server/native_operator.template.js',
+  'src/ipquality_gate.mjs', 'src/ipquality.js', 'src/p5_logic.js', 'src/operation_lock.mjs', 'src/diagnostics.mjs', 'src/subscription_url.mjs', 'src/default_group_config.mjs', 'server/native_operator.template.js',
   'server/build_native.mjs', 'editor/app.js', 'editor/index.html', 'editor/styles.css',
   'reference/README.md', 'reference/node_standardizer_v2.1.6.js',
   'fixtures/synthetic_a2.json', 'fixtures/synthetic_group_config.js', 'tests/test_native.mjs',

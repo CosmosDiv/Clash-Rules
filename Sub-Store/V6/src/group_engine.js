@@ -145,7 +145,7 @@ function createP3GroupEngine() {
     if (selector.attributesAll && !selector.attributesAll.every(item => attrs.has(item))) return false;
     if (selector.attributesNone && selector.attributesNone.some(item => attrs.has(item))) return false;
     if (selector.displayNameIncludes && !selector.displayNameIncludes.some(item => String(node.displayName || "").includes(item))) return false;
-    if (selector.originalNameIncludes && !selector.originalNameIncludes.some(item => String(node.originalName || "").includes(item))) return false;
+    if (selector.originalNameIncludes && !selector.originalNameIncludes.some(item => [node.originalName, ...(node.originalNames || [])].some(name => String(name || "").includes(item)))) return false;
     if (selector.multiplier) {
       const m = Number.parseFloat(String(node.multiplier || "").replace(/x$/i, ""));
       if (!Number.isFinite(m)) return false;
@@ -238,6 +238,7 @@ function createP3GroupEngine() {
       const attributes = mergeAttributes(raw.attributes, sourceOverride, nodeOverride);
       const hardBlockReasons = [];
       if (fatalQuality.has(measuredQuality)) hardBlockReasons.push(`measured-${measuredQuality.toLowerCase()}`);
+      if (raw.protected === true) hardBlockReasons.push("protected-node");
       const structuralState = options.structuralStateByNodeId?.[raw.nodeId];
       if (structuralState === "INVALID") hardBlockReasons.push("invalid-connection-structure");
       if (structuralState === "UNSUPPORTED") hardBlockReasons.push("unsupported-protocol");
@@ -249,7 +250,7 @@ function createP3GroupEngine() {
       nodes.push({
         nodeId: raw.nodeId, sourceId: raw.sourceId, displayName: raw.displayName || "", region: regionOverride || measuredRegion || declaredRegion,
         protected: raw.protected === true,
-        sourceName: raw.sourceName || raw.sourceId || "", originalName: raw.originalName || "",
+        sourceName: raw.sourceName || raw.sourceId || "", originalName: raw.originalName || "", originalNames: Array.isArray(raw.originalNames) ? raw.originalNames : [],
         declaredRegion, measuredRegion, regionOverride, multiplier: raw.multiplier ?? null, attributes,
         frontRoles: [...frontRoles].sort(),
         measuredQuality, qualityOverride: qualityOverrideRejected ? null : overrideQuality, routingQuality,
@@ -312,9 +313,8 @@ function createP3GroupEngine() {
       const node = byId.get(role.nodeId);
       if (!node) { unmatchedRules.push({ ruleId: `landing:${role.nodeId}`, reason: "node-id-not-present" }); continue; }
       landingRoles.set(role.nodeId, role);
-      node.chainOnly = node.protected === true || role.chainOnly !== false;
+      node.chainOnly = node.protected !== true && role.chainOnly !== false;
     }
-    for (const node of nodes) if (node.protected) node.chainOnly = true;
     for (const node of nodes) if (node.chainOnly) node.groups = node.groups.filter(group => !businessGroups.includes(group) && group !== "Front");
 
     const chainInstances = [], chainWarnings = [];
@@ -326,7 +326,10 @@ function createP3GroupEngine() {
       const landing = byId.get(path.landingNodeId);
       const landingRole = landingRoles.get(path.landingNodeId);
       if (!landing || !landingRole || landingRole.authorized === false) reasons.push("landing-not-authorized");
-      if (landing && landing.hardBlockReasons.length) reasons.push("landing-hard-blocked");
+      const landingHardBlocks = landing?.hardBlockReasons.filter(reason =>
+        !(reason === "protected-node" && landingRole?.authorized === true)
+      ) || [];
+      if (landing && (landingHardBlocks.length || landing.protected && landingRole?.authorized !== true)) reasons.push("landing-hard-blocked");
       if (!path.frontNodeIds.length) reasons.push("front-list-empty");
       for (const id of path.frontNodeIds) {
         const front = byId.get(id);
@@ -365,7 +368,7 @@ function createP3GroupEngine() {
       return { ...node, executionState };
     }).sort((a, b) => (config.ordering.source.indexOf(a.sourceId) < 0 ? 999 : config.ordering.source.indexOf(a.sourceId)) - (config.ordering.source.indexOf(b.sourceId) < 0 ? 999 : config.ordering.source.indexOf(b.sourceId)) || (config.ordering.region.indexOf(a.region) < 0 ? 999 : config.ordering.region.indexOf(a.region)) - (config.ordering.region.indexOf(b.region) < 0 ? 999 : config.ordering.region.indexOf(b.region)) || a.nodeId.localeCompare(b.nodeId));
     const excluded = nodeRecords.filter(node => !node.groups.some(group => businessGroups.includes(group))).map(node => ({ nodeId: node.nodeId, sourceId: node.sourceId, reasons: node.hardBlockReasons.length ? node.hardBlockReasons : node.chainOnly ? ["chain-only-landing"] : ["no-business-group-rule"] }));
-    const summaryNodes = nodeRecords.map(({ nodeId, sourceId, sourceName, displayName, originalName, region, measuredRegion, regionOverride, multiplier, attributes, measuredQuality, qualityOverride, routingQuality, networkIdentity, availability, probePolicy, sourceFreshness, executionState, frontRoles, groups: nodeGroups, removedGroups, onlyGroups, hardBlockReasons, chainOnly }) => ({ nodeId, sourceId, sourceName, displayName, originalName, region, measuredRegion, regionOverride, multiplier, attributes, measuredQuality, qualityOverride, routingQuality, networkIdentity, availability, probePolicy, sourceFreshness, executionState, frontRoles, groups: nodeGroups, removedGroups, onlyGroups, hardBlockReasons, chainOnly }));
+    const summaryNodes = nodeRecords.map(({ nodeId, sourceId, sourceName, displayName, originalName, originalNames, region, measuredRegion, regionOverride, multiplier, attributes, measuredQuality, qualityOverride, routingQuality, networkIdentity, availability, probePolicy, sourceFreshness, executionState, frontRoles, groups: nodeGroups, removedGroups, onlyGroups, hardBlockReasons, chainOnly }) => ({ nodeId, sourceId, sourceName, displayName, originalName, ...(originalNames.length > 1 ? { originalNames } : {}), region, measuredRegion, regionOverride, multiplier, attributes, measuredQuality, qualityOverride, routingQuality, networkIdentity, availability, probePolicy, sourceFreshness, executionState, frontRoles, groups: nodeGroups, removedGroups, onlyGroups, hardBlockReasons, chainOnly }));
     const snapshotVersion = digest(stable(summaryNodes));
     return { ok: true, artifact: {
       schemaVersion: "p3-artifact-b/v1", snapshotVersion, configVersion: config.revision,

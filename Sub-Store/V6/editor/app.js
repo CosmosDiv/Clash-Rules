@@ -5,8 +5,8 @@
   const groups = engine.businessGroups;
   const specialGroups = [...groups, "Front"];
   const manifestKeys = new Set(["schemaVersion", "generatedAt", "sourceCount", "nodeCount", "sourceStates", "nodes"]);
-  const nodeKeys = new Set(["nodeId", "sourceId", "sourceName", "displayName", "originalName", "region", "declaredRegion", "measuredRegion", "multiplier", "attributes", "quality", "networkIdentity", "availability", "latencyMs", "testedAt", "protected"]);
-  const sourceKeys = new Set(["sourceId", "sourceName", "status", "lastAttemptAt", "lastValidAt", "lastRemoteSuccessAt", "lastSuccessAt", "cacheState", "freshness", "lastGoodUsed", "identityReviewRequired", "identityReviewPending", "identityFingerprint", "identityCandidates", "identityCandidateDetails", "cacheValueChanged", "lastErrorCategory", "nodeCount"]);
+  const nodeKeys = new Set(["nodeId", "sourceId", "sourceName", "displayName", "originalName", "originalNames", "region", "declaredRegion", "measuredRegion", "multiplier", "attributes", "quality", "networkIdentity", "availability", "latencyMs", "testedAt", "protected"]);
+  const sourceKeys = new Set(["sourceId", "sourceName", "status", "lastAttemptAt", "lastValidAt", "lastRemoteSuccessAt", "lastSuccessAt", "cacheState", "freshness", "lastGoodUsed", "identityReviewRequired", "identityReviewPending", "protectedIdentityReview", "identityFingerprint", "identityCandidates", "identityCandidateDetails", "cacheValueChanged", "lastErrorCategory", "lastErrorStage", "nodeCount"]);
   const secretKey = /server|host|address|port|password|uuid|cipher|secret|token|url|username|credential|privatekey|publickey/i;
   let manifest = null, previousManifest = null, config = null, originalConfig = null, artifact = null;
   let selected = new Set(), undoConfig = null, online = false, serverHash = null, serverStatus = null;
@@ -39,6 +39,8 @@
     if (Object.keys(value).some(key => !manifestKeys.has(key))) throw new Error("A2 含有未知字段");
     for (const state of value.sourceStates) {
       if (!state || Object.keys(state).some(key => !sourceKeys.has(key)) || typeof state.sourceId !== "string") throw new Error("A2 来源状态字段无效");
+      if (state.protectedIdentityReview != null && typeof state.protectedIdentityReview !== "boolean") throw new Error("A2 保护状态格式无效");
+      if (state.lastErrorStage != null && typeof state.lastErrorStage !== "string") throw new Error("A2 错误阶段格式无效");
       if (state.identityCandidateDetails != null && (!Array.isArray(state.identityCandidateDetails) || state.identityCandidateDetails.some(item => !item || typeof item.sourceId !== "string" || typeof item.sourceName !== "string" || !Number.isInteger(item.nodeCount) || item.nodeCount < 0))) throw new Error("A2 来源身份候选无效");
     }
     for (const node of value.nodes) {
@@ -48,6 +50,7 @@
       if (node.attributes != null && !Array.isArray(node.attributes)) throw new Error("A2 属性格式无效");
       if (node.sourceName != null && (typeof node.sourceName !== "string" || /https?:\/\/|\b(token|password|secret|uuid|key)\s*[:=]/i.test(node.sourceName))) throw new Error("A2 来源显示名含有不安全内容");
       if (node.originalName != null && (typeof node.originalName !== "string" || node.originalName.length > 240)) throw new Error("A2 私有原始名称格式无效");
+      if (node.originalNames != null && (!Array.isArray(node.originalNames) || node.originalNames.length < 2 || node.originalNames.length > 20 || node.originalNames.some(name => typeof name !== "string" || name.length > 240))) throw new Error("A2 多逻辑名称格式无效");
     }
     return value;
   }
@@ -89,7 +92,7 @@
     const search = $("searchInput").value.trim().toLocaleLowerCase();
     return (manifest?.nodes || []).filter(node => {
       const quality = node.quality || "UNTESTED";
-      return (!search || `${node.displayName} ${node.originalName || ""} ${node.sourceName || ""} ${node.sourceId}`.toLocaleLowerCase().includes(search))
+      return (!search || `${node.displayName} ${node.originalName || ""} ${(node.originalNames || []).join(" ")} ${node.sourceName || ""} ${node.sourceId}`.toLocaleLowerCase().includes(search))
         && (!$("sourceFilter").value || node.sourceId === $("sourceFilter").value)
         && (!$("regionFilter").value || (node.region || "Unknown") === $("regionFilter").value)
         && (!$("qualityFilter").value || quality === $("qualityFilter").value)

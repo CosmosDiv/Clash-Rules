@@ -8,6 +8,7 @@ const nativeBundle = {
   ipquality: __P5_IPQUALITY_SOURCE__,
   logic: __P5_LOGIC_SOURCE__,
   operationLock: __P5_OPERATION_LOCK_SOURCE__,
+  diagnostics: __P5_DIAGNOSTICS_SOURCE__,
   subscriptionUrl: __P5_SUBSCRIPTION_URL_SOURCE__,
   defaultGroupConfig: __P5_DEFAULT_GROUP_CONFIG_SOURCE__,
   templates: __P5_TEMPLATES__,
@@ -23,11 +24,33 @@ const N = {
   smart: 'P5 Native OpenClash Smart V6', surfing: 'P5 Native Surfing V6',
 };
 const startedAt = Date.now();
+const diagnosticTools = new Function(`${nativeBundle.diagnostics}\nreturn { safeDiagnostic, diagnosticError };`)();
+const diagnosticCounts = { sourceCount: null, feedAttempts: 0, rawNodes: 0, standardizerRuns: 0, standardizedNodes: 0, protectedNodes: 0, eligibleNodes: null, detectorStartAttempts: null, providerRequests: null, groupNodes: null, profileCount: 0 };
+let operatorMode = 'operator';
 const operationLock = new Function(`${nativeBundle.operationLock}\nreturn createOperationLock;`)()(
   { read: key => $substore.read(key), write: (value, key) => $substore.write(value, key) },
-  { key: 'p5-native-operation-lock-v1', leaseMs: 6 * 60 * 60 * 1000, now: Date.now, token: () => crypto.randomUUID() },
+  { key: 'p5-native-operation-lock-v1', leaseMs: 2 * 60 * 1000, now: Date.now, token: () => crypto.randomUUID() },
 );
-function withOperationLock(mode, task) { return operationLock.run(mode, task); }
+function withOperationLock(mode, task) {
+  return operationLock.run(mode, async lock => {
+    try { return await task(lock); }
+    catch (error) {
+      if (['generate', 'daily'].includes(mode) && error?.message !== 'NATIVE_OPERATION_LOCK_LOST') {
+        const diagnostic = diagnosticTools.safeDiagnostic(error, 'operator', diagnosticCounts);
+        try { updateStatus({ generationStatus: 'failed', lastGenerationError: diagnostic.errorCategory, lastGenerationDiagnostic: diagnostic, hasLastGoodConfig: Boolean(json(N.store)?.lastGoodConfigText) }, lock); } catch {}
+      }
+      throw error;
+    }
+  });
+}
+function runSyncStage(stage, action) {
+  try { return action(); }
+  catch (error) { throw diagnosticTools.diagnosticError(stage, error, diagnosticCounts); }
+}
+async function runAsyncStage(stage, action) {
+  try { return await action(); }
+  catch (error) { throw diagnosticTools.diagnosticError(stage, error, diagnosticCounts); }
+}
 const subscriptionUrl = new Function(`${nativeBundle.subscriptionUrl}\nreturn { fragmentCacheKey, forceRefreshUrl };`)();
 
 function getArg(name) {
@@ -45,7 +68,8 @@ function text(name, fallback = '') {
 function json(name, fallback = null) {
   try { return JSON.parse(text(name)); } catch { return fallback; }
 }
-function writeRecords(updates) {
+function writeRecords(updates, lock = null) {
+  lock?.assertOwned();
   const all = files();
   for (const [name, content, type = 'text'] of updates) {
     const index = all.findIndex(item => item?.name === name);
@@ -53,7 +77,9 @@ function writeRecords(updates) {
     const next = { ...old, name, type, source: 'local', content: String(content) };
     if (index < 0) all.push(next); else all[index] = next;
   }
-  $substore.write(all, 'files');
+  lock?.assertOwned();
+  try { $substore.write(all, 'files'); }
+  catch (error) { throw diagnosticTools.diagnosticError('persistence', error, diagnosticCounts); }
 }
 function jsonUpdate(name, value) { return [name, JSON.stringify(value), 'text']; }
 function engine() { return new Function(`${nativeBundle.engine}\nreturn createP3GroupEngine;`)()(); }
@@ -75,7 +101,7 @@ function parseGroupConfig(value) {
 }
 function defaultConfig() {
   const e = engine();
-  return new Function(`${nativeBundle.defaultGroupConfig}\\nreturn createDefaultGroupConfig;`)()(e.groups);
+  return new Function(`${nativeBundle.defaultGroupConfig}\nreturn createDefaultGroupConfig;`)()(e.groups);
 }
 function emptyStore() {
   return {
@@ -101,12 +127,12 @@ function loadStore() {
   state.specialArchive = [...byId.values()];
   return state;
 }
-function saveStore(state, extra = []) {
+function saveStore(state, extra = [], lock = null) {
   const updates = [jsonUpdate(N.store, state), jsonUpdate(N.a2, state.a2)];
   if (state.previousA2) updates.push(jsonUpdate(N.previousA2, state.previousA2));
   updates.push(jsonUpdate(N.archive, { schemaVersion: 'p5-special-archive/v1', items: state.specialArchive || [] }));
   updates.push(...extra);
-  writeRecords(updates);
+  writeRecords(updates, lock);
 }
 function readExclusions() {
   const value = json(N.exclusions, { schemaVersion: 'p5-source-exclusions/v1', sourceIds: [], subscriptionNames: [] });
@@ -117,7 +143,7 @@ function statusRecord(patch = {}) {
   const previous = json(N.status, {});
   return { ...previous, schemaVersion: 'p5-native-status/v1', ...patch };
 }
-function updateStatus(patch) { writeRecords([jsonUpdate(N.status, statusRecord(patch))]); }
+function updateStatus(patch, lock = null) { writeRecords([jsonUpdate(N.status, statusRecord(patch))], lock); }
 function parseRawArtifact(rawOutput) {
   let raw = rawOutput;
   if (typeof raw === 'string') {
@@ -142,29 +168,42 @@ function parseRawArtifact(rawOutput) {
 }
 function listUrls(value) { return (Array.isArray(value) ? value : String(value || '').split(/[\r\n]+/)).map(String).map(item => item.trim()).filter(Boolean); }
 function readNativeCache(key) { try { return key ? $substore.read(key) : null; } catch { return null; } }
-function writeNativeCache(key, value) { if (key && typeof value === 'string') $substore.write(value, key); }
+function writeNativeCache(key, value, lock = null) {
+  lock?.assertOwned();
+  if (key && typeof value === 'string') {
+    try { $substore.write(value, key); }
+    catch (error) { throw diagnosticTools.diagnosticError('persistence', error, diagnosticCounts); }
+  }
+}
 function getConfig() { return parseGroupConfig(text(N.config)); }
 function privateManifest(state) {
   const byId = new Map(state.a1.nodes.map(row => [row.p5NodeId || row.p1NodeId, row]));
-  return { ...state.a2, nodes: state.a2.nodes.map(node => ({ ...node, originalName: byId.get(node.nodeId)?.p5Structured?.originalName || byId.get(node.nodeId)?.p1OriginalName || '' })) };
+  return { ...state.a2, nodes: state.a2.nodes.map(node => {
+    const row = byId.get(node.nodeId), originalName = row?.p5Structured?.originalName || row?.p1OriginalName || '';
+    const originalNames = row?.p5Structured?.originalNames || node.originalNames;
+    return { ...node, originalName, ...(Array.isArray(originalNames) && originalNames.length > 1 ? { originalNames } : {}) };
+  }) };
 }
 function buildDiscovery(state, db) {
   const { discoverSources } = sourceModules();
   const ex = readExclusions();
   return discoverSources(db, { hmacKey: Buffer.from(state.hmacKey, 'hex'), registry: state.sourceRegistry, excludedSourceIds: ex.sourceIds, excludedNames: ex.subscriptionNames, previousNodes: state.a1.nodes });
 }
-async function refresh(state, onlySourceId = null) {
+async function refresh(state, onlySourceId = null, lock = null) {
+  lock?.assertOwned();
   const { discoverSources, updateSourceRegistry, refreshSources } = sourceModules();
   const key = Buffer.from(state.hmacKey, 'hex');
   const db = { subs: $substore.read('subs') || [] };
   const ex = readExclusions();
-  const discovery = discoverSources(db, { hmacKey: key, registry: state.sourceRegistry, excludedSourceIds: ex.sourceIds, excludedNames: ex.subscriptionNames, previousNodes: state.a1.nodes });
-  const sourceRegistry = updateSourceRegistry(discovery, state.sourceRegistry);
+  const discovery = runSyncStage('source-identity', () => discoverSources(db, { hmacKey: key, registry: state.sourceRegistry, excludedSourceIds: ex.sourceIds, excludedNames: ex.subscriptionNames, previousNodes: state.a1.nodes }));
+  diagnosticCounts.sourceCount = discovery.sources.length;
+  const sourceRegistry = runSyncStage('source-identity', () => updateSourceRegistry(discovery, state.sourceRegistry));
   const sourceSettings = state.standardizerSettings || { sourceArgs: {} };
-  if (sourceSettings.schemaVersion !== 'p5-standardizer-settings/v1' || !sourceSettings.sourceArgs || typeof sourceSettings.sourceArgs !== 'object' || Array.isArray(sourceSettings.sourceArgs)) throw new Error('STANDARDIZER_SETTINGS_INVALID');
+  if (sourceSettings.schemaVersion !== 'p5-standardizer-settings/v1' || !sourceSettings.sourceArgs || typeof sourceSettings.sourceArgs !== 'object' || Array.isArray(sourceSettings.sourceArgs)) throw diagnosticTools.diagnosticError('standardizer', new Error('STANDARDIZER_SETTINGS_INVALID'), diagnosticCounts);
   const protectedSources = state.protectedSources || {};
   const previousA2 = state.a2;
-  const outcome = await refreshSources({
+  let outcome;
+  try { outcome = await runAsyncStage('source-identity', () => refreshSources({
     db, hmacKey: key, registry: sourceRegistry, excludedSourceIds: ex.sourceIds, excludedNames: ex.subscriptionNames,
     previousA1: state.a1, previousA2: state.a2, onlySourceId,
     trustedEmptySourceIds: state.sourcePolicy?.trustedEmptySourceIds || [],
@@ -173,41 +212,54 @@ async function refresh(state, onlySourceId = null) {
     fetchSource: async source => {
       const urls = listUrls(source.subscription?.url);
       const cacheKeys = urls.map(subscriptionUrl.fragmentCacheKey), oldCache = cacheKeys.map(readNativeCache);
-      const fetched = await produceArtifact({
+      lock?.assertOwned();
+      diagnosticCounts.feedAttempts++;
+      const fetched = await runAsyncStage('subscription-download', () => produceArtifact({
         type: 'subscription', subscription: { ...source.subscription, ...(urls.length ? { url: urls.map(subscriptionUrl.forceRefreshUrl).join('\n') } : {}) },
         platform: 'JSON', produceType: 'raw', includeRaw: true, noFlow: true, noCache: true, awaitCustomCache: true, ignoreFailedRemoteSub: false,
-      });
+      }));
+      lock?.assertOwned();
       const bodies = typeof fetched === 'object' && Array.isArray(fetched?.raw) ? [...fetched.raw] : typeof fetched === 'string' ? [fetched] : [];
       const localOffset = source.subscription?.mergeSources === 'localFirst' && source.subscription?.content ? 1 : 0;
       const updatedCache = cacheKeys.map(readNativeCache);
       for (let i = 0; i < cacheKeys.length; i++) if (typeof updatedCache[i] === 'string' && updatedCache[i].trim()) bodies[localOffset + i] = updatedCache[i];
       let nodes;
-      try { nodes = parseRawArtifact(bodies); }
+      try { nodes = runSyncStage('response-parse', () => parseRawArtifact(bodies)); }
       catch (error) {
-        for (let i = 0; i < cacheKeys.length; i++) writeNativeCache(cacheKeys[i], oldCache[i]);
+        for (let i = 0; i < cacheKeys.length; i++) writeNativeCache(cacheKeys[i], oldCache[i], lock);
         throw error;
       }
       const hasCache = cacheKeys.some(Boolean), hadCustomCache = oldCache.some(value => typeof value === 'string' && value.trim());
       const changed = cacheKeys.some((k, i) => k && typeof updatedCache[i] === 'string' && updatedCache[i] !== oldCache[i]);
       const cacheState = !hasCache ? 'direct-no-cache-request' : changed ? 'native-cache-updated' : cacheKeys.some((k, i) => k && typeof updatedCache[i] === 'string' && updatedCache[i].trim()) ? 'native-cache-unchanged' : 'native-cache-missing';
-      return { nodes, cacheState, remoteFreshness: hasCache && hadCustomCache ? 'unknown' : 'confirmed', cacheValueChanged: changed };
+      diagnosticCounts.rawNodes += nodes.length;
+      return { nodes, cacheState, remoteFreshness: urls.length === 0 ? 'not-applicable' : hasCache && hadCustomCache ? 'unknown' : 'confirmed', cacheValueChanged: changed };
     },
     standardize: async (proxies, sourceId) => {
       const args = sourceSettings.sourceArgs[sourceId] || {};
       if (!args || typeof args !== 'object' || Array.isArray(args) || Object.values(args).some(value => !['string','number','boolean'].includes(typeof value))) throw new Error('STANDARDIZER_SETTINGS_INVALID');
       const fn = new Function('$arguments', 'scriptResourceCache', 'console', `${nativeBundle.standardizer}\nreturn operator;`)({ ...args, '机场': sourceId, '保留原名': '1' }, scriptResourceCache, { log(){}, warn(){}, error(){} });
-      return fn.analyzeStructured(proxies);
+      diagnosticCounts.standardizerRuns++;
+      const result = runSyncStage('standardizer', () => fn.analyzeStructured(proxies));
+      diagnosticCounts.standardizedNodes += Array.isArray(result?.nodes) ? result.nodes.length : 0;
+      return result;
     },
-  });
+  })); }
+  catch (error) {
+    if (error?.message === 'PROTECTED_SOURCE_UNRESOLVED') throw diagnosticTools.diagnosticError('protection-gate', error, diagnosticCounts);
+    throw error;
+  }
+  lock?.assertOwned();
   state.previousA2 = previousA2;
   state.a1 = outcome.a1;
   state.a2 = outcome.a2;
+  diagnosticCounts.protectedNodes = state.a2.nodes.filter(node => node?.protected === true).length;
   state.sourceRegistry = outcome.registry || sourceRegistry;
-  state.specialArchive = new Function(`${nativeBundle.logic}\nreturn globalThis.P5Logic;`)().archiveSpecialReferences(previousA2, state.a2, getConfig(), state.specialArchive);
+  state.specialArchive = runSyncStage('group-generation', () => new Function(`${nativeBundle.logic}\nreturn globalThis.P5Logic;`)().archiveSpecialReferences(previousA2, state.a2, getConfig(), state.specialArchive));
   state.refreshEvidence = { ...outcome.evidence, freshness: outcome.evidence.sourceResults.reduce((counts, row) => (counts[row.freshness || 'unknown'] = (counts[row.freshness || 'unknown'] || 0) + 1, counts), {}), elapsedMs: Date.now() - startedAt };
   state.generatedAt = new Date().toISOString();
   const status = statusRecord({ refreshStatus: 'pass', snapshotVersion: digest(state.a2), snapshotGeneratedAt: state.a2.generatedAt, nodeCount: state.a2.nodes.length, sourceCount: state.a2.sourceCount, lastRefresh: state.refreshEvidence, generationStatus: statusRecord().generationStatus || 'unknown' });
-  saveStore(state, [jsonUpdate(N.previousA2, previousA2), jsonUpdate(N.status, status)]);
+  saveStore(state, [jsonUpdate(N.previousA2, previousA2), jsonUpdate(N.status, status)], lock);
   return { result: 'pass', ...state.refreshEvidence };
 }
 function digest(value) { return crypto.createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex'); }
@@ -235,8 +287,9 @@ function sameTopLevel(before, after, stable) {
   const ignore = new Set(['proxies', 'proxy-groups', 'proxy-providers']);
   return Object.keys(before).filter(key => !ignore.has(key) && !/^x-/.test(key) && stable(before[key]) !== stable(after[key]));
 }
-function generate(state) {
-  const config = getConfig(), e = engine();
+function generate(state, lock = null) {
+  lock?.assertOwned();
+  const config = runSyncStage('group-generation', () => getConfig()), e = engine();
   const manifest = privateManifest(state);
   const { definitions, structural } = makeDefinitions(state);
   manifest.chainEvidence = Object.fromEntries((state.chainEvidence?.chainInstances || []).map(item => {
@@ -244,11 +297,12 @@ function generate(state) {
     const status = item.historicalEvidence || (['FAILED', 'FAILED_HISTORY'].includes(item.status) ? 'FAILED' : item.status || 'UNVERIFIED');
     return pathId ? [pathId, { status }] : null;
   }).filter(Boolean));
-  const built = e.buildArtifact(manifest, config, { nowMs: Date.now(), structuralStateByNodeId: structural });
+  const built = runSyncStage('group-generation', () => e.buildArtifact(manifest, config, { nowMs: Date.now(), structuralStateByNodeId: structural }));
   if (!built.ok) throw new Error('GROUP_BUILD_FAILED');
   const artifact = built.artifact;
-  const plan = e.planIPQuality(manifest, config);
-  if (!plan.ok) throw new Error('IPQUALITY_PLAN_INVALID');
+  diagnosticCounts.groupNodes = artifact.nodes.length;
+  const qualityPlan = runSyncStage('protection-gate', () => generationQualityPlan(state));
+  const plan = qualityPlan.planned;
   const profiles = [
     [nativeBundle.templates['mihomo_pro_v6.0.0-rc1.yaml'], 'mihomo_pro.yaml', N.mihomo],
     [nativeBundle.templates['openclash_pro_v6.0.0-rc1.yaml'], 'openclash_pro.yaml', N.openclash],
@@ -258,31 +312,49 @@ function generate(state) {
   const outputs = [], profileSummary = [];
   for (const [source, fileName, outputName] of profiles) {
     if (typeof source !== 'string' || !source) throw new Error('TEMPLATE_MISSING');
-    const template = yaml.safeLoad(source);
-    const rendered = e.renderProfile(template, artifact, config, definitions, fileName);
+    const template = runSyncStage('configuration-generation', () => yaml.safeLoad(source));
+    const rendered = runSyncStage('configuration-generation', () => e.renderProfile(template, artifact, config, definitions, fileName));
     if (!rendered.ok || sameTopLevel(template, rendered.profile, e.stable).length) throw new Error('PROFILE_VALIDATION_FAILED');
-    const content = yaml.safeDump(rendered.profile), parsed = yaml.safeLoad(content);
+    const content = runSyncStage('configuration-generation', () => yaml.safeDump(rendered.profile)), parsed = runSyncStage('configuration-generation', () => yaml.safeLoad(content));
     if (!e.validateProfile(parsed, artifact, config, fileName).ok) throw new Error('SERIALIZED_PROFILE_INVALID');
     outputs.push([outputName, content, 'text']);
+    diagnosticCounts.profileCount++;
     profileSummary.push({ fileName, proxyCount: parsed.proxies?.length || 0, groupCount: parsed['proxy-groups']?.length || 0, ruleCount: parsed.rules?.length || 0, ruleProviderCount: Object.keys(parsed['rule-providers'] || {}).length, yamlBytes: Buffer.byteLength(content), dnsPreserved: e.stable(template.dns || null) === e.stable(parsed.dns || null), rulesPreserved: e.stable(template.rules || []) === e.stable(parsed.rules || []), ruleProvidersPreserved: e.stable(template['rule-providers'] || {}) === e.stable(parsed['rule-providers'] || {}) });
   }
   artifact.privateNodeRefs = Object.fromEntries(artifact.nodes.map(node => [node.nodeId, { sourceId: node.sourceId, nodeId: node.nodeId }]));
   state.lastGoodConfigText = text(N.config);
   state.lastGoodArtifact = artifact;
-  const summary = { result: 'pass', configRevision: config.revision, snapshotVersion: artifact.snapshotVersion, rawRows: state.a1.nodes.length, uniqueNodeIdentities: state.a2.nodes.length, ...safeSummary(artifact), structuralStateCounts: Object.values(structural).reduce((out, v) => (out[v] = (out[v] || 0) + 1, out), {}), convertedProxyDefinitions: Object.keys(definitions).length, ipqualityPlan: { selectedCount: plan.selectedNodeIds.length, exemptCount: plan.exemptNodeIds.length, executed: false }, profiles: profileSummary, profileCount: outputs.length, airportRequestsAdded: 0, detectorStartsAdded: 0, elapsedMs: Date.now() - startedAt };
+  const summary = { result: 'pass', configRevision: config.revision, snapshotVersion: artifact.snapshotVersion, rawRows: state.a1.nodes.length, uniqueNodeIdentities: state.a2.nodes.length, ...safeSummary(artifact), structuralStateCounts: Object.values(structural).reduce((out, v) => (out[v] = (out[v] || 0) + 1, out), {}), convertedProxyDefinitions: Object.keys(definitions).length, ipqualityPlan: { status: qualityPlan.status, selectedCount: plan?.eligibleRows.length ?? null, protectedNodeCount: plan?.protectedNodeCount ?? null, protectedNodeMatches: plan?.protectedNodeMatches ?? null, protectedIdentityReviewMatches: plan?.protectedIdentityReviewMatches ?? null, executed: false }, profiles: profileSummary, profileCount: outputs.length, airportRequestsAdded: 0, detectorStartsAdded: 0, elapsedMs: Date.now() - startedAt };
   const status = statusRecord({ generationStatus: 'pass', configRevision: config.revision, runningConfigVersion: config.revision, generatedAt: new Date().toISOString(), snapshotVersion: artifact.snapshotVersion, profileCount: outputs.length, hasLastGoodConfig: true, lastGeneration: summary });
-  saveStore(state, [jsonUpdate(N.artifact, artifact), jsonUpdate(N.status, status), ...outputs]);
+  saveStore(state, [jsonUpdate(N.artifact, artifact), jsonUpdate(N.status, status), ...outputs], lock);
   return { ...summary, status };
 }
-function planQuality(state) {
+function planQuality(state, allowUnconfigured = false) {
   const config = getConfig(), e = engine();
   const gate = new Function(`${nativeBundle.qualityGate}\nreturn { planProtectedIPQuality, isAllowedHttpMetaHost };`)();
   const planned = gate.planProtectedIPQuality(state.a1, state.a2, config, state.protectedSources, e);
+  if (allowUnconfigured && !planned.ok && planned.error === 'PROTECTED_SOURCES_UNCONFIGURED') {
+    return { planned: null, status: 'unconfigured', config, engine: e, isAllowedHttpMetaHost: gate.isAllowedHttpMetaHost };
+  }
   if (!planned.ok) throw new Error(planned.error || 'IPQUALITY_PLAN_INVALID');
-  return { planned, config, engine: e, isAllowedHttpMetaHost: gate.isAllowedHttpMetaHost };
+  return { planned, status: 'ready', config, engine: e, isAllowedHttpMetaHost: gate.isAllowedHttpMetaHost };
 }
-async function runIPQuality(state, requestedNodeIds = null) {
-  const { planned, isAllowedHttpMetaHost } = planQuality(state);
+function generationQualityPlan(state) {
+  return planQuality(state, true);
+}
+function summarizeIPQualityResults(results) {
+  const checked = results.length;
+  const measuredCount = results.filter(node => node.p5Detection.status === 'measured').length;
+  const failedCount = results.filter(node => node.p5Detection.status === 'failed').length;
+  const unsupportedCount = checked - measuredCount - failedCount;
+  const detectionStatus = measuredCount === checked ? 'pass'
+    : measuredCount > 0 ? 'partial'
+      : failedCount === checked ? 'failed' : 'unrated';
+  return { taskStatus: 'completed', result: detectionStatus, detectionStatus, checked, measuredCount, failedCount, unsupportedCount };
+}
+async function runIPQuality(state, requestedNodeIds = null, lock = null) {
+  lock?.assertOwned();
+  const { planned, isAllowedHttpMetaHost } = runSyncStage('protection-gate', () => planQuality(state));
   let eligibleRows = planned.eligibleRows;
   if (requestedNodeIds != null) {
     if (!Array.isArray(requestedNodeIds) || requestedNodeIds.length < 1 || requestedNodeIds.length > 3
@@ -291,16 +363,17 @@ async function runIPQuality(state, requestedNodeIds = null) {
     if (requestedNodeIds.some(id => !eligibleById.has(id))) throw new Error('IPQUALITY_SELECTION_NOT_ELIGIBLE');
     eligibleRows = requestedNodeIds.map(id => eligibleById.get(id));
   }
-  if (!eligibleRows.length) return { result: 'pass', checked: 0, detectorStarts: 0, detectorInputCount: 0, reason: 'no-eligible-node' };
+  diagnosticCounts.eligibleNodes = eligibleRows.length;
+  if (!eligibleRows.length) return { result: 'skipped', taskStatus: 'completed', detectionStatus: 'skipped', checked: 0, measuredCount: 0, failedCount: 0, unsupportedCount: 0, detectorStarts: 0, detectorStartAttempts: 0, providerRequests: 0, detectorInputCount: 0, reason: 'no-eligible-node' };
   const args = state.ipqualitySettings?.arguments;
-  if (!args || typeof args !== 'object' || Array.isArray(args) || !Object.keys(args).length) return { result: 'skipped', checked: 0, detectorStarts: 0, detectorInputCount: 0, reason: 'ipquality-settings-not-configured' };
+  if (!args || typeof args !== 'object' || Array.isArray(args) || !Object.keys(args).length) return { result: 'skipped', taskStatus: 'completed', detectionStatus: 'skipped', checked: 0, measuredCount: 0, failedCount: 0, unsupportedCount: 0, detectorStarts: 0, detectorStartAttempts: 0, providerRequests: 0, detectorInputCount: 0, reason: 'ipquality-settings-not-configured' };
   const host = String(args.http_meta_host || '127.0.0.1');
   if (!isAllowedHttpMetaHost(host)) throw new Error('HTTP_META_HOST_NOT_LOCAL');
   if (Object.values(args).some(value => !['string','number','boolean'].includes(typeof value))) throw new Error('IPQUALITY_SETTINGS_INVALID');
   Object.assign(args, { '阶段': 'Full', '过滤Risk': '0', '过滤失效': '0', '检测Chain': '0', '诊断': '0', '日志': '0', '日志详情': '0', '地理日志详情': '0', '结构化输出': '1', '出口并发': '1', '数据并发': '1' });
-  let detectorStarts = 0, detectorStops = 0;
+  let detectorStartAttempts = 0, detectorStopAttempts = 0;
   const http = $substore.http, monitoredHttp = Object.create(http);
-  for (const method of ['get','post','put','delete','patch']) if (typeof http?.[method] === 'function') monitoredHttp[method] = async options => { const url = String(options?.url || ''); if (/\/start(?:\?|$)/.test(url)) detectorStarts++; if (/\/stop(?:\?|$)/.test(url)) detectorStops++; return http[method].call(http, options); };
+  for (const method of ['get','post','put','delete','patch']) if (typeof http?.[method] === 'function') monitoredHttp[method] = async options => { const url = String(options?.url || ''); if (/\/start(?:\?|$)/.test(url)) detectorStartAttempts++; if (/\/stop(?:\?|$)/.test(url)) detectorStopAttempts++; return http[method].call(http, options); };
   const substore = { ...$substore, http: monitoredHttp }, consoleQuiet = { log(){}, info(){}, warn(){}, error(){} };
   const detector = new Function('$arguments', 'scriptResourceCache', 'console', '$substore', 'ProxyUtils', `${nativeBundle.ipquality}\nreturn operator;`)(args, scriptResourceCache, consoleQuiet, substore, ProxyUtils);
   const probes = eligibleRows.map(item => ({ ...item.rawNode, name: item.rawNode.p5Structured?.standardizedName || item.rawNode.name }));
@@ -310,16 +383,18 @@ async function runIPQuality(state, requestedNodeIds = null) {
   const protectedReviewSourceIds = new Set((state.a2.sourceStates || []).filter(item => item.protectedIdentityReview).map(item => item.sourceId));
   if (probes.some(node => protectedNodeIds.has(node.p5NodeId) || protectedSourceIds.has(node.p5SourceId)
       || protectedFingerprints.has(node.p5ConnectionFingerprint) || protectedReviewSourceIds.has(node.p5SourceId)
-      || node.p5Protected === true)) throw new Error('IPQUALITY_PROTECTED_INPUT_BLOCKED');
-  const result = await detector(probes, 'ClashMeta', {});
+      || node.p5Protected === true)) throw diagnosticTools.diagnosticError('protection-gate', new Error('IPQUALITY_PROTECTED_INPUT_BLOCKED'), { ...diagnosticCounts, eligibleNodes: probes.length });
+  let result;
+  try { result = await runAsyncStage('ipquality', () => detector(probes, 'ClashMeta', {})); }
+  catch (error) { throw diagnosticTools.diagnosticError('ipquality', error, { ...diagnosticCounts, eligibleNodes: probes.length, detectorStartAttempts, providerRequests: null }); }
+  lock?.assertOwned();
   if (!Array.isArray(result) || result.length !== probes.length || result.some(node => !node.p5Detection || node.p5Detection.schemaVersion !== 'p5-detection/v1')) throw new Error('STRUCTURED_DETECTION_MISSING');
   const rows = new Map(state.a1.nodes.map(row => [row.p5NodeId || row.p1NodeId, row]));
   const nodes = new Map(state.a2.nodes.map(node => [node.nodeId, node]));
-  let partialFailureCount = 0;
   for (let i = 0; i < result.length; i++) {
     const id = eligibleRows[i].manifestNode.nodeId, row = rows.get(id), node = nodes.get(id), detection = result[i].p5Detection;
     if (!row || !node) throw new Error('SNAPSHOT_IDENTITY_MISMATCH');
-    if (detection.status === 'failed') { partialFailureCount++; if (!row.p5Detection) row.p5Detection = detection; continue; }
+    if (detection.status === 'failed') { if (!row.p5Detection) row.p5Detection = detection; continue; }
     row.p5Detection = detection;
     if (detection.status === 'measured') {
       if (detection.quality === 'Risk' || detection.scoredEvidenceCount > 0) node.quality = detection.quality;
@@ -330,10 +405,11 @@ async function runIPQuality(state, requestedNodeIds = null) {
     node.availability = 'UNTESTED';
   }
   state.previousA2 = state.a2; state.a1.generatedAt = new Date().toISOString(); state.a2.generatedAt = state.a1.generatedAt;
-  const evidence = { schemaVersion: 'p5-ipquality-evidence/v1', checked: result.length, detectorInputCount: probes.length, partialFailureCount, detectorStarts, detectorStops, protectedNodeMatches: planned.protectedNodeMatches, protectedIdentityReviewMatches: planned.protectedIdentityReviewMatches, protectedInputsExcluded: true, measuredAt: state.a1.generatedAt, ipqualityVersion: '1.6.0-rc1' };
+  const summary = summarizeIPQualityResults(result);
+  const evidence = { schemaVersion: 'p5-ipquality-evidence/v1', ...summary, detectorInputCount: probes.length, partialFailureCount: summary.failedCount, detectorStarts: null, detectorStartAttempts, detectorStops: null, detectorStopAttempts, providerRequests: null, protectedNodeMatches: planned.protectedNodeMatches, protectedIdentityReviewMatches: planned.protectedIdentityReviewMatches, protectedInputsExcluded: true, measuredAt: state.a1.generatedAt, ipqualityVersion: '1.6.0-rc1' };
   state.ipqualityEvidence = evidence;
-  saveStore(state, [jsonUpdate(N.previousA2, state.previousA2), jsonUpdate(N.status, statusRecord({ detectionStatus: 'pass', lastIPQuality: evidence }))]);
-  return { result: 'pass', ...evidence };
+  saveStore(state, [jsonUpdate(N.previousA2, state.previousA2), jsonUpdate(N.status, statusRecord({ detectionStatus: summary.detectionStatus, lastIPQuality: evidence }))], lock);
+  return evidence;
 }
 function discoveryPreview(state) {
   const discovery = buildDiscovery(state, { subs: $substore.read('subs') || [] });
@@ -344,12 +420,15 @@ function discoveryPreview(state) {
 }
 async function main() {
   const mode = getArg('mode') || 'status';
+  operatorMode = mode;
   if (mode === 'editor') { $content = nativeBundle.editorHtml; $options._res = { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }; return; }
   if (mode === 'init') {
-    const existing = json(N.store, null);
-    if (existing) throw new Error('NATIVE_STORE_ALREADY_INITIALIZED');
-    const state = emptyStore(), config = defaultConfig();
-    writeRecords([jsonUpdate(N.store, state), jsonUpdate(N.a2, state.a2), jsonUpdate(N.previousA2, null), jsonUpdate(N.config, groupConfigText(config)), jsonUpdate(N.exclusions, { schemaVersion: 'p5-source-exclusions/v1', sourceIds: [], subscriptionNames: [] }), jsonUpdate(N.archive, { schemaVersion: 'p5-special-archive/v1', items: [] }), jsonUpdate(N.status, { schemaVersion: 'p5-native-status/v1', generationStatus: 'unknown', hasLastGoodConfig: false }), jsonUpdate(N.artifact, {})]);
+    await withOperationLock('init', lock => {
+      const existing = json(N.store, null);
+      if (existing) throw new Error('NATIVE_STORE_ALREADY_INITIALIZED');
+      const state = emptyStore(), config = defaultConfig();
+      writeRecords([jsonUpdate(N.store, state), jsonUpdate(N.a2, state.a2), jsonUpdate(N.previousA2, null), [N.config, groupConfigText(config), 'text'], jsonUpdate(N.exclusions, { schemaVersion: 'p5-source-exclusions/v1', sourceIds: [], subscriptionNames: [] }), jsonUpdate(N.archive, { schemaVersion: 'p5-special-archive/v1', items: [] }), jsonUpdate(N.status, { schemaVersion: 'p5-native-status/v1', generationStatus: 'unknown', hasLastGoodConfig: false }), jsonUpdate(N.artifact, {})], lock);
+    });
     $content = JSON.stringify({ result: 'pass', initialized: true, airportRequestsAdded: 0, detectorStartsAdded: 0 }); return;
   }
   if (mode === 'status') {
@@ -360,51 +439,56 @@ async function main() {
   if (mode === 'discover') { $content = JSON.stringify(discoveryPreview(loadStore())); return; }
   if (mode === 'ipqualityPlan') {
     const state = loadStore();
-    const { planned } = planQuality(state);
-    $content = JSON.stringify({ result: 'pass', selectedCount: planned.eligibleRows.length, eligibleNodeIds: planned.eligibleRows.map(item => item.manifestNode.nodeId), protectedSourceCount: planned.protectedSourceCount, protectedNodeCount: planned.protectedNodeCount, protectedNodeMatches: planned.protectedNodeMatches, protectedIdentityReviewMatches: planned.protectedIdentityReviewMatches, detectorStarts: 0, executed: false }); return;
+    const { planned, status } = generationQualityPlan(state);
+    $content = JSON.stringify(planned ? { result: 'pass', status, selectedCount: planned.eligibleRows.length, eligibleNodeIds: planned.eligibleRows.map(item => item.manifestNode.nodeId), protectedSourceCount: planned.protectedSourceCount, protectedNodeCount: planned.protectedNodeCount, protectedNodeMatches: planned.protectedNodeMatches, protectedIdentityReviewMatches: planned.protectedIdentityReviewMatches, detectorStarts: 0, executed: false } : { result: 'skipped', status, reason: 'PROTECTED_SOURCES_UNCONFIGURED', selectedCount: null, detectorStarts: 0, executed: false }); return;
   }
   if (mode === 'refresh') {
-    const result = await withOperationLock('refresh', () => refresh(loadStore(), getArg('sourceId') || null));
+    const result = await withOperationLock('refresh', lock => refresh(loadStore(), getArg('sourceId') || null, lock));
     $content = JSON.stringify({ result: 'pass', ...result, airportRequestsAdded: result.feedFetches || 0, detectorStartsAdded: 0 }); return;
   }
   if (mode === 'ipquality') {
     const requested = getArg('nodeIds').split(',').map(value => value.trim()).filter(Boolean);
-    const result = await withOperationLock('ipquality', () => runIPQuality(loadStore(), requested));
+    const result = await withOperationLock('ipquality', lock => runIPQuality(loadStore(), requested, lock));
     $content = JSON.stringify(result); return;
   }
   if (mode === 'generate') {
-    const result = await withOperationLock('generate', () => generate(loadStore()));
+    const result = await withOperationLock('generate', lock => generate(loadStore(), lock));
     $content = JSON.stringify(result); return;
   }
   if (mode === 'confirmIdentity') {
-    const result = await withOperationLock('confirmIdentity', async () => {
+    const result = await withOperationLock('confirmIdentity', async lock => {
       const state = loadStore(), fingerprint = getArg('identityFingerprint'), sourceId = getArg('sourceId');
       if (!/^[a-f0-9]{24}$/i.test(fingerprint) || !/^[A-Za-z0-9._-]{1,160}$/.test(sourceId)) throw new Error('IDENTITY_CONFIRMATION_INVALID');
       state.sourceRegistry.fingerprintToSourceId ||= {}; state.sourceRegistry.identityCandidatesByFingerprint ||= {};
       state.sourceRegistry.fingerprintToSourceId[fingerprint] = sourceId; delete state.sourceRegistry.identityCandidatesByFingerprint[fingerprint];
-      saveStore(state); return refresh(state, sourceId);
+      saveStore(state, [], lock); return refresh(state, sourceId, lock);
     });
     $content = JSON.stringify({ result: 'pass', ...result }); return;
   }
   if (mode === 'restore') {
-    const result = await withOperationLock('restore', () => {
+    const result = await withOperationLock('restore', lock => {
       const state = loadStore();
       if (!state.lastGoodConfigText) throw new Error('LAST_GOOD_CONFIG_MISSING');
-      parseGroupConfig(state.lastGoodConfigText); writeRecords([[N.config, state.lastGoodConfigText, 'text']]);
+      parseGroupConfig(state.lastGoodConfigText); writeRecords([[N.config, state.lastGoodConfigText, 'text']], lock);
       return { result: 'pass', restored: true };
     });
     $content = JSON.stringify(result); return;
   }
   if (mode === 'daily') {
-    const result = await withOperationLock('daily', async () => {
-      const state = loadStore(), refreshResult = await refresh(state);
+    const result = await withOperationLock('daily', async lock => {
+      const state = loadStore(), refreshResult = await refresh(state, null, lock);
       let qualityResult;
-      try { qualityResult = await runIPQuality(state); }
-      catch (error) { qualityResult = { result: 'skipped', errorCategory: /^[A-Z0-9_]{1,80}$/.test(String(error?.message || '')) ? String(error.message) : 'IPQUALITY_FAILED', detectorStarts: 0, detectorInputCount: 0 }; }
-      const generationResult = generate(state);
+      try { qualityResult = await runIPQuality(state, null, lock); }
+      catch (error) {
+        if (error?.message === 'NATIVE_OPERATION_LOCK_LOST') throw error;
+        const diagnostic = diagnosticTools.safeDiagnostic(error, 'ipquality', { ...diagnosticCounts, detectorStartAttempts: error?.p5Diagnostic?.counts?.detectorStartAttempts ?? null, providerRequests: null });
+        updateStatus({ detectionStatus: 'failed', lastIPQualityDiagnostic: diagnostic }, lock);
+        qualityResult = { result: 'failed', errorCategory: diagnostic.errorCategory, diagnostic, detectorStarts: null, detectorStartAttempts: diagnostic.counts.detectorStartAttempts ?? null, providerRequests: null, detectorInputCount: diagnostic.counts.eligibleNodes ?? null };
+      }
+      const generationResult = generate(state, lock);
       return { refresh: refreshResult, ipquality: qualityResult, generation: generationResult };
     });
-    $content = JSON.stringify({ result: 'pass', ...result }); return;
+    $content = JSON.stringify({ result: result.ipquality.result === 'pass' ? 'pass' : 'partial', taskStatus: 'completed', ...result }); return;
   }
   throw new Error('MODE_UNSUPPORTED');
 }
@@ -412,9 +496,13 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  const code = /^[A-Z0-9_]{1,80}$/.test(String(error?.message || '')) ? String(error.message) : 'P5_NATIVE_OPERATOR_FAILED';
-  if (getArg('mode') === 'generate' || getArg('mode') === 'daily') {
-    try { updateStatus({ generationStatus: 'failed', lastGenerationError: code, hasLastGoodConfig: Boolean(json(N.store)?.lastGoodConfigText) }); } catch {}
+  const counts = { ...diagnosticCounts };
+  if (operatorMode === 'ipquality') {
+    counts.detectorStartAttempts = error?.p5Diagnostic?.counts?.detectorStartAttempts ?? null;
+    counts.providerRequests = null;
   }
-  $content = JSON.stringify({ result: 'failed', errorCategory: code, elapsedMs: Date.now() - startedAt });
+  const diagnostic = diagnosticTools.safeDiagnostic(error, error?.message === 'NATIVE_OPERATION_LOCK_LOST' || error?.message === 'NATIVE_OPERATION_IN_PROGRESS' ? 'operation-lock' : 'operator', counts);
+  const result = { result: 'failed', errorCategory: diagnostic.errorCategory, diagnostic, elapsedMs: Date.now() - startedAt };
+  if (operatorMode === 'ipquality') Object.assign(result, { detectorStarts: null, detectorStartAttempts: diagnostic.counts.detectorStartAttempts ?? null, providerRequests: null });
+  $content = JSON.stringify(result);
 }

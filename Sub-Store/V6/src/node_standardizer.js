@@ -1,5 +1,5 @@
 // ============================================================================
-// Node Standardizer V3.0.0-rc1 for Sub-Store
+// Node Standardizer V3.0.0-rc2 for Sub-Store
 // ============================================================================
 // V3 keeps the mature V2.1.6 recognition rules and adds a structured metadata
 // entry point for the release pipeline. Grouping and client naming consume that
@@ -299,7 +299,7 @@
 
 const NS_ARGS = (typeof $arguments === 'object' && $arguments) ? $arguments : {};
 
-const NS_VERSION = '3.0.0-rc1';
+const NS_VERSION = '3.0.0-rc2';
 
 const RESERVED_KEYS = new Set([
   '机场',
@@ -624,7 +624,6 @@ const REGION_ALPHA2_TO_CANONICAL = Object.freeze({
   "TH": "TH",
   "TJ": "TJ",
   "TK": "TK",
-  "TL": "TL",
   "TM": "TM",
   "TN": "TN",
   "TO": "TO",
@@ -880,7 +879,6 @@ const REGION_ALPHA3_TO_CANONICAL = Object.freeze({
   "TJK": "TJ",
   "TKL": "TK",
   "TKM": "TM",
-  "TLS": "TL",
   "TON": "TO",
   "TTO": "TT",
   "TUN": "TN",
@@ -1133,7 +1131,6 @@ const REGION_NAME_ALIASES = Object.freeze([
   ["TH", ["泰国", "Thailand", "泰國", "Bangkok", "曼谷"]],
   ["TJ", ["塔吉克斯坦", "Tajikistan"]],
   ["TK", ["托克劳", "Tokelau"]],
-  ["TL", ["东帝汶", "Timor-Leste"]],
   ["TM", ["土库曼斯坦", "Turkmenistan"]],
   ["TN", ["突尼斯", "Tunisia"]],
   ["TO", ["汤加", "Tonga"]],
@@ -1282,7 +1279,7 @@ const REGION_TAGS = new Set([
   "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM", "PN", "PR",
   "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW", "SA", "SB", "SC", "SD",
   "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV",
-  "SX", "SY", "SZ", "TC", "TD", "TF", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO",
+  "SX", "SY", "SZ", "TC", "TD", "TF", "TG", "TH", "TJ", "TK", "TM", "TN", "TO",
   "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UK", "UM", "US", "UY", "UZ", "UnknownRegion", "VA",
   "VC", "VE", "VG", "VI", "VN", "VU", "WF", "WS", "XK", "YE", "YT", "ZA", "ZM", "ZW"
 ]);
@@ -1428,7 +1425,7 @@ function analyzeStructured(proxies = [], args = NS_ARGS) {
       index: originalIndexByProxy.get(record.proxy) ?? record.index,
       source: record.source,
       originalName: record.originalName,
-      region: record.region || 'Unknown',
+      region: record.region === 'UnknownRegion' ? 'Unknown' : (record.region || 'Unknown'),
       multiplier: record.multiplier,
       attributes: {
         network: record.network.slice(),

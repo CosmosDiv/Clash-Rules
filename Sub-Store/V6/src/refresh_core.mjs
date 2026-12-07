@@ -160,10 +160,14 @@ export async function refreshSources({
       }
 
       const nextForSource = [], manifestForSource = new Map();
+      const identityOccurrences = new Map(), identityNames = new Map(), identityRegions = new Map();
+      let standardizerOutputRows = 0, standardizerExcludedRows = 0;
       if (proxies.length) {
         standardizerRuns++;
         const analyzed = await standardize(proxies.map(proxy => ({ ...proxy })), source.sourceId);
         if (!analyzed || !Array.isArray(analyzed.nodes) || !Array.isArray(analyzed.excluded)) throw new Error("STANDARDIZER_RESULT_INVALID");
+        standardizerOutputRows = analyzed.nodes.length;
+        standardizerExcludedRows = analyzed.excluded.length;
         const seenIndexes = new Set();
         for (const meta of analyzed.nodes) {
           if (!Number.isInteger(meta?.index) || meta.index < 0 || meta.index >= proxies.length || seenIndexes.has(meta.index)) throw new Error("STANDARDIZER_RESULT_INVALID");
@@ -175,6 +179,13 @@ export async function refreshSources({
           if (excluded.has(meta.index)) continue;
           const connection = stableConnection(raw);
           const nodeId = `nd_${hmac(hmacKey, `node-v1\0${source.sourceId}\0${connection}`)}`;
+          identityOccurrences.set(nodeId, (identityOccurrences.get(nodeId) || 0) + 1);
+          if (meta.originalName) {
+            const names = identityNames.get(nodeId) || new Set();
+            names.add(meta.originalName); identityNames.set(nodeId, names);
+          }
+          const regions = identityRegions.get(nodeId) || new Set();
+          regions.add(meta.region || "Unknown"); identityRegions.set(nodeId, regions);
           const old = oldRows.find(row => row.p5NodeId === nodeId) || {};
           const previous = oldManifestById.get(nodeId) || {};
           const declaredRegion = validRegion(meta.region) ? meta.region
@@ -193,7 +204,7 @@ export async function refreshSources({
             ...raw, p5NodeId: nodeId, p5SourceId: source.sourceId,
             p5ConnectionFingerprint: connectionFingerprint,
             ...(isProtected ? { p5Protected: true } : {}),
-            p5StandardizerVersion: analyzed.version || "V3.0.0-rc1",
+            p5StandardizerVersion: analyzed.version || "3.0.0-rc2",
             p5Structured: {
               source: source.sourceId, originalName: meta.originalName || "", standardizedName: meta.displaySuggestion || "",
               region: declaredRegion, declaredRegion, measuredRegion, effectiveRegion,
@@ -208,7 +219,7 @@ export async function refreshSources({
           nextForSource.push(row);
           const attrs = [...new Set([...row.p5Structured.attributes.network, ...row.p5Structured.attributes.capability, ...row.p5Structured.attributes.route])].sort();
           const displayName = `${source.displayName} · ${effectiveRegion} · ${nodeId.slice(-8)}`;
-          if (!manifestForSource.has(nodeId)) manifestForSource.set(nodeId, {
+          manifestForSource.set(nodeId, {
             nodeId, sourceId: source.sourceId, sourceName: source.displayName, displayName,
             region: effectiveRegion, declaredRegion, measuredRegion, multiplier: row.p5Structured.multiplier, attributes: attrs,
             quality: previous.quality || "UNTESTED", networkIdentity: previous.networkIdentity || "UNTESTED",
@@ -219,19 +230,33 @@ export async function refreshSources({
         }
       }
 
+      for (const row of nextForSource) {
+        const originalNames = [...(identityNames.get(row.p5NodeId) || [])].sort((a, b) => a.localeCompare(b));
+        if (originalNames.length > 1) row.p5Structured.originalNames = originalNames;
+      }
+      for (const [nodeId, manifest] of manifestForSource) {
+        const originalNames = [...(identityNames.get(nodeId) || [])].sort((a, b) => a.localeCompare(b));
+        if (originalNames.length > 1) manifest.originalNames = originalNames;
+      }
+
       // Commit a source only after the response and the full standardizer result validate.
       for (const row of nextForSource) nextRowsById.set(row.p5NodeId, row);
       for (const [nodeId, manifest] of manifestForSource) manifestById.set(nodeId, manifest);
       const uniqueCount = new Set(nextForSource.map(row => row.p5NodeId)).size;
+      const duplicateIdentityRows = Math.max(0, standardizerOutputRows - uniqueCount);
+      const duplicateIdentityGroups = [...identityOccurrences.values()].filter(count => count > 1).length;
+      const duplicateIdentityNameConflictGroups = [...identityNames.entries()].filter(([id, names]) => identityOccurrences.get(id) > 1 && names.size > 1).length;
+      const duplicateIdentityRegionConflictGroups = [...identityRegions.entries()].filter(([id, regions]) => identityOccurrences.get(id) > 1 && regions.size > 1).length;
       const isTrustedEmpty = proxies.length === 0 && trustedEmpty.has(source.sourceId);
       const remoteConfirmed = fetched.remoteFreshness === "confirmed";
+      const remoteNotApplicable = fetched.remoteFreshness === "not-applicable";
       const state = {
         sourceId: source.sourceId, status: isTrustedEmpty ? "successEmptyConfirmed" : "success",
         lastAttemptAt: attemptedAt, lastValidAt: attemptedAt,
         lastRemoteSuccessAt: remoteConfirmed ? attemptedAt : oldState.lastRemoteSuccessAt || null,
         lastSuccessAt: attemptedAt, cacheState: fetched.cacheState || "unknown",
         cacheValueChanged: Boolean(fetched.cacheValueChanged),
-        freshness: remoteConfirmed ? "remote-confirmed" : "unknown", nodeCount: uniqueCount,
+        freshness: remoteConfirmed ? "remote-confirmed" : remoteNotApplicable ? "not-applicable" : "unknown", nodeCount: uniqueCount,
         lastGoodUsed: false, identityReviewRequired: Boolean(source.identityReviewRequired), protectedIdentityReview: protectedIdentityReviewSourceIds.has(source.sourceId),
         identityFingerprint: source.identityFingerprint, identityCandidates: source.identityCandidates,
         identityCandidateDetails: source.identityCandidates.map(candidateId => {
@@ -240,11 +265,12 @@ export async function refreshSources({
         }),
       };
       sourceStates.push(state);
-      sourceResults.push({ sourceId: source.sourceId, status: state.status, feedFetches: 1, rawRows: proxies.length, uniqueNodes: uniqueCount, lastGoodUsed: false, freshness: state.freshness, cacheState: state.cacheState, cacheValueChanged: state.cacheValueChanged });
+      sourceResults.push({ sourceId: source.sourceId, status: state.status, feedFetches: 1, rawRows: proxies.length, standardizerOutputRows, standardizerExcludedRows, duplicateIdentityRows, duplicateIdentityGroups, duplicateIdentityNameConflictGroups, duplicateIdentityRegionConflictGroups, uniqueNodes: uniqueCount, lastGoodUsed: false, freshness: state.freshness, cacheState: state.cacheState, cacheValueChanged: state.cacheValueChanged });
     } catch (error) {
       retainRows(previousRows, nextRowsById, manifestById, oldManifestById);
       const status = previousRows.length ? "temporaryFailure" : "firstFailure";
-      const category = /^[A-Z0-9_]{1,80}$/.test(String(error?.message || "")) ? String(error.message) : "SOURCE_FETCH_OR_PARSE_FAILED";
+      const diagnosticStage = error?.p5Diagnostic?.stage || "source-identity";
+      const category = error?.p5Diagnostic?.errorCategory || "SOURCE_REFRESH_FAILED";
       sourceStates.push({
         ...oldState, sourceId: source.sourceId, status, lastAttemptAt: attemptedAt,
         lastValidAt: oldState.lastValidAt || oldState.lastSuccessAt || null,
@@ -252,13 +278,13 @@ export async function refreshSources({
         lastSuccessAt: oldState.lastSuccessAt || null, freshness: "unknown",
         nodeCount: previousRows.length, lastGoodUsed: Boolean(previousRows.length),
         identityReviewRequired: Boolean(source.identityReviewRequired), protectedIdentityReview: protectedIdentityReviewSourceIds.has(source.sourceId), identityFingerprint: source.identityFingerprint,
-        identityCandidates: source.identityCandidates, lastErrorCategory: category,
+        identityCandidates: source.identityCandidates, lastErrorCategory: category, lastErrorStage: diagnosticStage,
         identityCandidateDetails: source.identityCandidates.map(candidateId => {
           const state = previousStates.get(candidateId) || {};
           return { sourceId: candidateId, sourceName: state.sourceName || "", nodeCount: oldRowsBySource.get(candidateId)?.length || 0 };
         }),
       });
-      sourceResults.push({ sourceId: source.sourceId, status, errorCategory: category, feedFetches: 1, rawRows: 0, uniqueNodes: previousRows.length, lastGoodUsed: Boolean(previousRows.length) });
+      sourceResults.push({ sourceId: source.sourceId, status, errorStage: diagnosticStage, errorCategory: category, feedFetches: 1, rawRows: 0, uniqueNodes: previousRows.length, lastGoodUsed: Boolean(previousRows.length) });
     }
   }
 
@@ -296,7 +322,18 @@ export async function refreshSources({
     || [...protectedNodeSet].some(id => rows.some(row => row.p5NodeId === id))
     || [...protectedConnectionSet].some(value => rows.some(row => row.p5ConnectionFingerprint === value));
   if ((protectedSourceSet.size || protectedNodeSet.size || protectedConnectionSet.size) && !protectedMatches) {
-    throw new Error("PROTECTED_SOURCE_UNRESOLVED");
+    const sourceFailure = sourceResults.find(item => item.errorStage || item.errorCategory);
+    const error = new Error("PROTECTED_SOURCE_UNRESOLVED");
+    error.p5Diagnostic = {
+      stage: "protection-gate", errorCategory: "PROTECTED_SOURCE_UNRESOLVED",
+      ...(sourceFailure?.errorStage ? { relatedStage: sourceFailure.errorStage } : {}),
+      ...(sourceFailure?.errorCategory ? { relatedErrorCategory: sourceFailure.errorCategory } : {}),
+      counts: {
+        sourceCount: discovery.sources.length, feedAttempts: feedFetches,
+        rawNodes: sourceResults.reduce((count, item) => count + (item.rawRows || 0), 0), standardizerRuns,
+      },
+    };
+    throw error;
   }
   const generatedAt = new Date(now).toISOString();
   return {

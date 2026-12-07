@@ -8,7 +8,7 @@ P5 Native Private Store holds A1 raw nodes, A2 normalized nodes, source registry
 
 ## Sanitized A2
 
-P5 Native A2 uses p3-a2/v1. Nodes have stable nodeId and sourceId values plus display name, region, multiplier, structured attributes, quality, network identity, availability, and optional measurement time. A2 contains no connection endpoints, UUIDs, passwords, protocol secrets, or subscription URLs. Unmeasured attributes remain UNTESTED or absent.
+P5 Native A2 uses p3-a2/v1. Nodes have stable nodeId and sourceId values plus display name, region, multiplier, structured attributes, quality, network identity, availability, and optional measurement time. When identical connection identities carry different original names, optional originalNames preserves all distinct logical remarks for search and rules. A2 contains no connection endpoints, UUIDs, passwords, protocol secrets, or subscription URLs. Unmeasured attributes remain UNTESTED or absent.
 
 ## Group configuration
 
